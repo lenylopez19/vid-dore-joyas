@@ -109,7 +109,9 @@ estáticos; para las rutas que no existan como archivo, que sirva
 
 El sitio vive en GitHub Pages, en https://viddorejoyas.com. Cada cambio que
 llega a `main` se publica solo: `.github/workflows/deploy.yml` corre las
-pruebas, compila y sube `apps/web/dist/web/browser`. El avance se ve en la
+pruebas, compila, prepara el resultado para Pages (`pnpm build:pages`: cada
+pantalla como `x.html`, para que las direcciones sin barra final no
+redirijan) y sube `apps/web/dist/web/pages`. El avance se ve en la
 pestaña Actions del repositorio (`lenylopez19/vid-dore-joyas`).
 
 ```bash

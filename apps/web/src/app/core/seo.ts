@@ -203,6 +203,8 @@ function productData(product: Product): Record<string, unknown> {
     description: `${product.mood}. ${product.description}`,
     image: product.images.map((image) => assetUrl(image.src)),
     category: KIND_LABEL[product.kind].one,
+    // Como también se busca: el nombre dice «brazalete», mucha gente escribe «pulsera».
+    alternateName: product.name.replace(KIND_LABEL[product.kind].one, 'Pulsera'),
     brand: { '@type': 'Brand', name: SHOP.name },
     sku: product.slug,
     itemCondition: 'https://schema.org/NewCondition',
@@ -217,6 +219,8 @@ function productData(product: Product): Record<string, unknown> {
       product.material,
       product.finish,
       'Hipoalergénica',
+      'Pulsera',
+      `Pulsera ${product.color.toLowerCase()}`,
       ...product.occasions,
       `Brazaletes en ${SHOP.country}`,
     ].join(', '),
@@ -306,7 +310,7 @@ function faqData(): Record<string, unknown> {
 export function homeSeo(): PageSeo {
   return {
     title: `${SHOP.name} · ${SHOP.tagline}`,
-    description: `Brazaletes de acero inoxidable con baño de oro 18K y cristales, desde ${formatDop(catalogPriceRange().low)}. No se oxidan. Envío a todo el país y pagas al recibir.`,
+    description: `Brazaletes y pulseras de acero inoxidable con baño de oro 18K y cristales, desde ${formatDop(catalogPriceRange().low)}. No se oxidan. Envío a todo el país, pagas al recibir.`,
     path: '/',
     image: shareImage(PRODUCTS[0]),
     imageAlt: `Brazaletes de ${SHOP.name}`,
@@ -332,7 +336,7 @@ export function productSeo(product: Product): PageSeo {
   const { low } = prices(product);
   return {
     title: `${product.name} · ${SHOP.name}`,
-    description: `${product.name}: acero con ${lowerFirst(product.finish)} y cristales en ${product.color.toLowerCase()}, desde ${formatDop(low)}. No se oxida. Envío a todo el país, pagas al recibir.`,
+    description: `${product.name}: pulsera de acero con ${lowerFirst(product.finish)} y cristales en ${product.color.toLowerCase()}, desde ${formatDop(low)}. No se oxida. Envío a todo el país.`,
     path: productPath(product),
     image: shareImage(product),
     imageAlt: product.images[0].alt,

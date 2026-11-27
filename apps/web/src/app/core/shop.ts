@@ -5,8 +5,11 @@
 export const SHOP = {
   /** El nombre de la tienda, como se escribe: con tilde en Doré. */
   name: 'Vid Doré Joyas',
-  /** Qué es la tienda, en una línea: subtítulo, portada y buscadores. */
-  tagline: 'Brazaletes de acero con baño de oro 18K',
+  /**
+   * Qué es la tienda, en una línea: subtítulo, portada y buscadores. Dice
+   * «pulseras» además de «brazaletes» porque es como más se busca.
+   */
+  tagline: 'Brazaletes y pulseras de acero con baño de oro 18K',
   /** Número de WhatsApp con código de país, solo dígitos: 1 + 829 875 9939. */
   whatsapp: '18298759939',
   /**

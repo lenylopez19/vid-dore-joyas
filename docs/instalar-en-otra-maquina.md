@@ -66,7 +66,7 @@ su permiso.
    ```
 
    `pnpm build` termina con «OK sitemap.xml con 7 pantallas…» y
-   «OK llms.txt con 6 productos y 14 preguntas».
+   «OK llms.txt con 6 productos y 15 preguntas».
 
 2. Con `pnpm dev` corriendo, abre http://localhost:4600 y revisa:
    - La portada muestra los seis brazaletes con sus fotos (zafiro, rubí,

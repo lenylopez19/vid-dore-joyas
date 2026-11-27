@@ -63,6 +63,7 @@ con `corepack enable` basta `pnpm <comando>`.
 | Reglas de interfaz y pruebas | `pnpm test` |
 | Revisar tipos | `pnpm typecheck` |
 | Compilar | `pnpm build` |
+| Preparar lo compilado para GitHub Pages | `pnpm build:pages` |
 
 Después de cambiar código de Angular, compila (`pnpm build`): la compilación
 revisa las plantillas.
@@ -226,6 +227,11 @@ Las cinco primeras se comprueban solas con `pnpm test`
     sola si la app no llega a tomar el mando. En cuanto la app está lista
     marca el `<html>` con `data-ready` y la barra deja de encenderse desde
     ahí.
+- **«Pulsera» para quien busca.** La tienda le dice «brazalete» al producto
+  en nombres, textos y direcciones. La palabra «pulsera» aparece solo donde
+  ayuda a que la encuentren: el subtítulo de la tienda (`tagline`), las
+  descripciones para Google, las palabras clave y `alternateName` del
+  producto (`core/seo.ts`) y dos preguntas frecuentes. No se usa en lo demás.
 - **Buscadores y compartir.** Lo que se ve en Google y en la vista previa de
   WhatsApp sale de `core/seo.ts`, y cada pantalla lo aplica con `Seo.apply()`:
   título, descripción, dirección canónica, Open Graph y datos estructurados

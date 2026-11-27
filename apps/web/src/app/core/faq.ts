@@ -42,8 +42,8 @@ const biggest = first.packs[first.packs.length - 1];
  */
 export const FAQ: readonly FaqItem[] = [
   {
-    question: `¿Dónde comprar brazaletes de acero con baño de oro en ${SHOP.country}?`,
-    answer: `${SHOP.name} es una tienda en línea de ${SHOP.cityFull}: brazaletes de ${lowerFirst(first.material)} con ${lowerFirst(first.finish)} y circonias, envío a todo el país, pago al recibir y pedido por WhatsApp, sin carrito ni registro.`,
+    question: `¿Dónde comprar brazaletes y pulseras de acero con baño de oro en ${SHOP.country}?`,
+    answer: `${SHOP.name} es una tienda en línea de ${SHOP.cityFull}: brazaletes (pulseras) de ${lowerFirst(first.material)} con ${lowerFirst(first.finish)} y circonias, envío a todo el país, pago al recibir y pedido por WhatsApp, sin carrito ni registro.`,
   },
   {
     question: '¿Cómo hago un pedido?',
@@ -74,6 +74,11 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: '¿Qué colores tienen?',
     answer: `Hoy tenemos ${colors}. Todos son el mismo diseño de enredadera, con ${lowerFirst(first.finish)}.`,
+  },
+  {
+    question: '¿Es un brazalete o una pulsera?',
+    answer:
+      'Es lo mismo. Es una pulsera de eslabones que rodea la muñeca y cierra con broche; aquí le decimos brazalete. Si buscabas una pulsera dorada con cristales de colores, es esta.',
   },
   {
     question: '¿De qué está hecho?',
