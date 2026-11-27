@@ -1,0 +1,75 @@
+/*
+ * TEMAS DE LA TIENDA. Este es el único archivo donde se declaran colores.
+ *
+ * Componentes y páginas solo usan colores semánticos (base, neutral, primary…)
+ * y los tokens propios de abajo. Para cambiar el aspecto de toda la tienda
+ * basta editar este bloque; para sumar otro tema, agrega otro
+ * `@plugin "daisyui/theme"`.
+ *
+ * Tokens propios:
+ *   --theme-muted              texto secundario (contraste 4.5:1 sobre base-100 y base-200)
+ *   --theme-primary-ink        texto en color de acento (pestaña activa de la barra)
+ *   --theme-primary-glass      azul del filo y del visto en la opción elegida
+ *   --theme-stage-from/mid     degradado del escenario; va detrás de la foto y se parece a su fondo
+ *   --theme-heart              rojo del corazón de «Más pedido»
+ *   --theme-whatsapp           fondo del botón de WhatsApp
+ *   --theme-whatsapp-content   texto sobre el botón de WhatsApp
+ */
+
+/*
+ * Sin temas incluidos de daisyUI: la tienda solo usa el suyo. Y solo los dos
+ * componentes que usa el kit (`include`): el resto de daisyUI no llega al CSS.
+ * `properties` son las variables internas que necesita `btn`.
+ * Si el kit empieza a usar otro componente de daisyUI, agrégalo aquí.
+ */
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+  include: properties, button, collapse;
+}
+
+@plugin "daisyui/theme" {
+  name: 'floral';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f4f5;
+  --color-base-300: #e6e6e9;
+  --color-base-content: #131316;
+  --color-primary: #007aff;
+  --color-primary-content: #ffffff;
+  --color-secondary: #6a6a72;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ee6490;
+  --color-accent-content: #2b0613;
+  --color-neutral: #131316;
+  --color-neutral-content: #ffffff;
+  --color-info: #5b8def;
+  --color-info-content: #06142e;
+  --color-success: #25d366;
+  --color-success-content: #062b12;
+  --color-warning: #c98a12;
+  --color-warning-content: #241700;
+  --color-error: #d9534f;
+  --color-error-content: #2a0806;
+
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.28125rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+
+  --theme-muted: #62626a;
+  --theme-primary-ink: #0a5cbb;
+  --theme-primary-glass: #2b8fff;
+  --theme-stage-from: #b39d90;
+  --theme-stage-mid: #cfc1b6;
+  --theme-heart: #e5484d;
+  --theme-whatsapp: #25d366;
+  --theme-whatsapp-content: #062b12;
+}

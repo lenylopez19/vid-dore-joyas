@@ -1,0 +1,61 @@
+# Publica la tienda en GitHub Pages (https://viddorejoyas.com) con cada
+# cambio en `main`. Corre las pruebas, compila el sitio estático y lo sube.
+name: Publicar la tienda
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llega otra, espera a que termine la que va.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Activar pnpm
+        run: corepack enable
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Reglas de interfaz y pruebas
+        run: pnpm test
+
+      - name: Compilar
+        run: pnpm build
+
+      # GitHub Pages sirve 404.html para las rutas que no existen como
+      # archivo: ahí va la app sin pintar, que redirige a la portada.
+      - name: Página para rutas que no existen
+        run: cp apps/web/dist/web/browser/index.csr.html apps/web/dist/web/browser/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist/web/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

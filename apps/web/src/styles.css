@@ -1,0 +1,563 @@
+/* Estilos globales. Tailwind CSS 4 + daisyUI 5, sin tailwind.config.js. */
+@import 'tailwindcss';
+@import './styles/themes.css';
+
+/*
+ * La letra de la tienda: Inter variable recortada a lo que usa (solo latino y
+ * grosores 400-600), 27 kB en vez de 47. Sale de @fontsource-variable/inter
+ * con `python scripts/build-font.py`. Va en public/, con nombre fijo, para
+ * poder precargarla desde index.html: así llega junto al CSS y el texto no
+ * cambia de letra a mitad de la carga.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2-variations');
+}
+
+/*
+ * Tokens derivados del tema activo. Si un tema no define los suyos
+ * (--theme-*), se calculan a partir de sus colores base.
+ */
+:where(:root, [data-theme]) {
+  --muted: var(
+    --theme-muted,
+    color-mix(in oklab, var(--color-base-content) 68%, var(--color-base-100))
+  );
+  --primary-ink: var(--theme-primary-ink, var(--color-primary));
+  --primary-glass: var(--theme-primary-glass, var(--color-primary));
+  --stage-from: var(--theme-stage-from, var(--color-base-300));
+  --stage-mid: var(--theme-stage-mid, var(--color-base-200));
+  --heart: var(--theme-heart, var(--color-error));
+  --whatsapp: var(--theme-whatsapp, var(--color-success));
+  --whatsapp-content: var(--theme-whatsapp-content, var(--color-success-content));
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-muted: var(--muted);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-glass: var(--primary-glass);
+  --color-stage-from: var(--stage-from);
+  --color-stage-mid: var(--stage-mid);
+  --color-heart: var(--heart);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-content: var(--whatsapp-content);
+}
+
+/*
+ * El adorno suelto de la ficha (`decorImage` del producto). No está
+ * impresa en la página: se apoya encima. Por eso la sombra es `drop-shadow`
+ * y no `box-shadow`: sigue el recorte de la imagen, en vez de
+ * dibujar un rectángulo. Dos capas, y las dos caen hacia abajo y a la
+ * derecha, como la luz de las fotos, que entra por arriba a la izquierda.
+ */
+@utility petal-lift {
+  filter:
+    drop-shadow(1px 2px 2px color-mix(in oklab, var(--color-base-content) 22%, transparent))
+    drop-shadow(5px 12px 14px color-mix(in oklab, var(--color-base-content) 26%, transparent));
+}
+
+/* Fila que se desliza con el dedo, sin barra visible. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * El relieve del cristal. El filo del cristal es claro, así que sobre la foto
+ * se ve solo y sobre fondo claro desaparece: el contorno lo dibuja esta
+ * sombra. Son tres capas del mismo gris del texto, muy diluido: un pelo
+ * alrededor que marca el borde, un roce debajo que lo apoya y una sombra
+ * ancha y suave que lo despega del fondo. Ninguna tapa nada —van por fuera
+ * del elemento—, así que el cristal sigue dejando pasar el color de la foto.
+ */
+:where(:root, [data-theme]) {
+  --frosted-lift:
+    0 0 0 1px color-mix(in oklab, var(--color-base-content) 14%, transparent),
+    0 1px 2px color-mix(in oklab, var(--color-base-content) 10%, transparent),
+    0 4px 10px -2px color-mix(in oklab, var(--color-base-content) 16%, transparent),
+    0 16px 32px -12px color-mix(in oklab, var(--color-base-content) 28%, transparent);
+}
+
+/* Superficie esmerilada sobre la foto: tarjeta del destacado y botones flotantes. */
+@utility frosted {
+  border: 1px solid color-mix(in oklab, var(--color-base-100) 75%, transparent);
+  background-color: color-mix(in oklab, var(--color-base-100) 58%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+  /* El filo de la elegida crece hacia dentro: aquí va en claro para que la
+     transición tenga de dónde salir y nada cambie de sitio. */
+  box-shadow:
+    inset 0 0 0 1px transparent,
+    var(--frosted-lift);
+}
+
+/* La misma superficie, teñida con el verde de WhatsApp: el botón de pedir
+   sobre la foto del destacado. */
+@utility frosted-whatsapp {
+  border: 1px solid color-mix(in oklab, var(--color-whatsapp) 80%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-whatsapp) 66%,
+    color-mix(in oklab, var(--color-base-100) 62%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: var(--frosted-lift);
+}
+
+/*
+ * Llamada de atención del botón de pedir en la ficha. Tres cosas, y las tres
+ * dentro del sitio que el botón ya ocupa, para que nada de al lado se mueva:
+ * el botón respira (2,6 s por respiración); con cada bocanada se abre un halo
+ * verde que crece y se apaga, como una onda en el agua; y cada dos
+ * respiraciones lo cruza un brillo, como la luz sobre un cristal.
+ * El halo es una sombra: sale por fuera del botón sin empujar nada y sin que
+ * el `overflow: hidden` del brillo lo recorte.
+ * Solo lo lleva el botón que se está viendo (`attention` en
+ * `ui-product-picker`), así que vuelve a empezar cada vez que entra en
+ * pantalla. Con `prefers-reduced-motion` no corre: lo apaga la regla de base
+ * de abajo.
+ */
+@utility attention {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: attention-breath 2.6s ease-in-out 0.6s infinite both;
+
+  /* El brillo va por delante del icono y del texto, y no estorba al dedo. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      100deg,
+      transparent 32%,
+      color-mix(in oklab, var(--color-base-100) 85%, transparent) 50%,
+      transparent 68%
+    );
+    animation: attention-shine 5.2s ease-in-out 0.6s infinite both;
+  }
+}
+
+/*
+ * Toma aire y lo suelta, y con cada bocanada abre el halo. El anillo arranca
+ * pegado al borde y crece 14 px mientras se apaga, así que el movimiento se
+ * nota por el rabillo del ojo aunque se esté leyendo otra cosa. Vuelve a 0
+ * cuando ya es invisible, y por eso el vaivén no tiene principio ni final a
+ * la vista.
+ */
+@keyframes attention-breath {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      var(--frosted-lift),
+      0 0 0 0 color-mix(in oklab, var(--color-whatsapp) 55%, transparent);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow:
+      var(--frosted-lift),
+      0 0 0 14px color-mix(in oklab, var(--color-whatsapp) 0%, transparent);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      var(--frosted-lift),
+      0 0 0 0 color-mix(in oklab, var(--color-whatsapp) 0%, transparent);
+  }
+}
+
+/* Cruza una vez por ciclo y se queda fuera hasta la vuelta. */
+@keyframes attention-shine {
+  0%,
+  24% {
+    transform: translateX(-130%);
+  }
+  48%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* El mismo cristal de `frosted`, con el filo en el azul del visto: la opción
+   elegida sobre la foto. Mismo vidrio y misma transparencia; el filo se ve de
+   2 px porque el borde se dobla hacia dentro con una sombra, que no ocupa
+   sitio: así la tarjeta no crece ni mueve a las de al lado. */
+@utility frosted-primary {
+  border: 1px solid var(--color-primary-glass);
+  background-color: color-mix(in oklab, var(--color-base-100) 58%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    inset 0 0 0 1px var(--color-primary-glass),
+    var(--frosted-lift);
+}
+
+/*
+ * La foto de la pantalla que entra. La pantalla entera se mueve con la
+ * transición (abajo); la foto arranca del lado contrario, así que recorre
+ * menos y queda por delante en profundidad mientras el resto pasa detrás.
+ *
+ * Va dentro de la página, no en una capa propia de la transición: un elemento
+ * con `view-transition-name` corta el fondo que lee `backdrop-filter`, y los
+ * controles en cristal que van encima de la foto se quedarían transparentes.
+ */
+@utility rise-less {
+  /*
+   * La foto se queda en su propia capa (`will-change`, y el movimiento en 3D)
+   * desde antes de moverse y para siempre. Safari, al acabar una animacion de
+   * `transform`, devuelve el elemento a la pagina y lo vuelve a dibujar
+   * redondeando a pixeles distintos: la foto daba un saltito de un pixel justo
+   * despues del cambio de pantalla. Con la capa fija, el redondeo es el mismo
+   * antes, durante y despues.
+   *
+   * El ultimo fotograma va escrito (`translate3d(0, 0, 0)` en vez de dejar que
+   * vuelva a `none`): asi la capa sigue siendo de tres dimensiones al terminar.
+   * Y acaba antes que la transicion (400 + 40 < 440 + 40 ms), para que la foto
+   * ya este quieta cuando el navegador cambia la copia de la pantalla por la
+   * pantalla de verdad.
+   */
+  will-change: transform;
+  animation: rise-less 400ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+/*
+ * El sentido lo pone `--rise-from` (abajo): al entrar la foto viene de arriba
+ * y al volver, de abajo. Es un token, no otra animación: cambiar el nombre de
+ * la animación la volvería a lanzar, y la foto daba un brinco al terminar el
+ * cambio de pantalla. Un token solo cambia el primer fotograma, que ya pasó.
+ */
+@keyframes rise-less {
+  from {
+    transform: translate3d(0, var(--rise-from), 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Debajo de la franja de arriba: el sitio de los controles sobre la foto. */
+@utility pt-top-clear {
+  padding-top: var(--top-clear);
+}
+
+/* Bordes de una foto que se funden con lo que tiene detrás. */
+@utility fade-left {
+  mask-image: linear-gradient(to right, transparent, black 34%);
+}
+@utility fade-x {
+  mask-image: linear-gradient(to right, transparent, black 22%, black 78%, transparent);
+}
+
+@layer base {
+  html {
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iOS pinta la franja del reloj con el fondo de la página: las pantallas
+     con escenario lo marcan con data-top (directiva `uiTopColor`). */
+  body[data-top='stage-from'] {
+    background-color: var(--stage-from);
+  }
+  body[data-top='stage-mid'] {
+    background-color: var(--stage-mid);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    font-weight: 400;
+    letter-spacing: -0.011em;
+  }
+
+  /*
+   * La franja de arriba que hay que dejar libre. Añadida a la pantalla de
+   * inicio, la página pasa por debajo del reloj, que iOS siempre pinta en
+   * blanco: va un velo para que se lea sobre la foto o sobre el fondo claro.
+   *
+   * Desde iOS 26 el sistema difumina además esa franja y lo pinta encima de la
+   * página (su «scroll edge effect»): nada nuestro puede ir por delante. Por
+   * eso, instalada, los controles de arriba arrancan un poco más abajo.
+   */
+  :root {
+    --top-clear: max(1.25rem, env(safe-area-inset-top));
+  }
+
+  @media (display-mode: standalone) {
+    :root {
+      --top-clear: max(1.25rem, calc(env(safe-area-inset-top) + 1rem));
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: calc(env(safe-area-inset-top) + 0.5rem);
+      background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-base-content) 38%, transparent),
+        transparent
+      );
+      pointer-events: none;
+    }
+  }
+
+  /* Sin retraso ni zoom por doble toque en controles; el zoom de página sigue activo. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * LA BARRA DE «YA VA» (`ui-progress`, en `ui/progress.ts`).
+ *
+ * Un hilo de 3 px arriba: sale cuando hay que esperar y se va cuando ya hay
+ * algo que ver. Vive aquí, y no dentro del componente, porque tiene que poder
+ * avisar antes de que corra el primer JavaScript: mientras la app se adopta
+ * (hidratación), un toque le pone `data-phase="waking"` desde `index.html`.
+ *
+ * Ojo al revés de la regla: la barra está puesta, y es `data-phase` quien la
+ * esconde. Tiene que ser así. Al compilar, el CSS que viaja dentro del HTML
+ * se queda solo con las reglas que casan con lo que ya hay pintado, y una
+ * regla escrita para un estado que todavía no existe («cargando») se perdería
+ * justo en el rato en que hace falta.
+ *
+ * Va debajo de la franja del reloj: instalada en la pantalla de inicio la
+ * página pasa por debajo, y un hilo pegado al borde quedaría tapado.
+ */
+ui-progress {
+  top: env(safe-area-inset-top);
+  z-index: 60;
+}
+
+/*
+ * Quieta no se ve: ni cuando no hay nada en camino, ni cuando algo falló (de
+ * eso habla el aviso de abajo, que además trae el botón). Sin fundido a
+ * propósito: la hoja de estilos llega un instante después del HTML, y un
+ * fundido al esconderla haría parpadear un hilo azul arriba en cada carga.
+ * Tampoco hace falta al aparecer: la barra ya esperó un pestañeo a que de
+ * verdad hiciera falta.
+ */
+ui-progress[data-phase='idle'],
+ui-progress[data-phase='error'] {
+  opacity: 0;
+}
+
+/*
+ * Un trozo corto que va y viene de un borde al otro, sin decir cuánto falta,
+ * porque no se sabe. Nunca se sale de la pantalla: una barra que empieza
+ * fuera tarda en aparecer, y lo que hace falta es que se vea al instante.
+ */
+ui-progress > span {
+  transform-origin: left;
+  animation: progress-sweep 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes progress-sweep {
+  from {
+    transform: translateX(0%) scaleX(0.18);
+  }
+  to {
+    transform: translateX(82%) scaleX(0.18);
+  }
+}
+
+/* Sin movimiento el hilo se queda quieto y entero: igual se ve que algo pasa. */
+@media (prefers-reduced-motion: reduce) {
+  ui-progress > span {
+    animation: none;
+    transform: none;
+  }
+}
+
+/*
+ * EL ELEMENTO QUE RECIBIÓ EL TOQUE (`data-busy`, puesto desde `index.html`).
+ *
+ * El aviso va donde están mirando los ojos: en la tarjeta, la diapositiva o
+ * el enlace que se acaba de tocar. Mientras su pantalla viene en camino se
+ * apaga y, si hay sitio, le gira un aro encima, del mismo color que la barra
+ * de arriba: en esta tienda, lo que está en marcha se dice en azul.
+ *
+ * Todo arranca con 140 ms de retraso, igual que la barra. Un cambio de
+ * pantalla casi siempre es instantáneo —la siguiente ya viene precargada
+ * (`preload.ts`)—, y un velo que aparece y se va en un pestañeo se ve como un
+ * parpadeo, no como un aviso.
+ *
+ * Esto no viaja en el CSS que va dentro del HTML: al compilar se queda solo
+ * lo que casa con lo que ya hay pintado, y aquí todavía no hay nada tocado.
+ * No importa, porque la hoja entera llega con la página; el único rato en que
+ * puede no estar aplicada es el de la adopción, y ahí avisa la barra.
+ */
+[data-busy] {
+  cursor: progress;
+}
+
+/*
+ * Una superficie entera: la tarjeta del catálogo, la diapositiva del
+ * destacado. Un velo del color del papel la manda al fondo —se va, ya no es
+ * lo que importa— y el aro dice que lo que viene se está trayendo.
+ */
+[data-busy='surface']::before,
+[data-busy='surface']::after {
+  content: '';
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  animation: busy-in 160ms ease-out 140ms both;
+}
+
+[data-busy='surface']::before {
+  inset: 0;
+  background-color: color-mix(in oklab, var(--color-base-100) 62%, transparent);
+}
+
+[data-busy='surface']::after {
+  /* El aro, en un token propio: el color va entero a una sola declaración.
+     Escrito dentro de `border`, el compilador parte la mezcla de colores en
+     dos reglas y la segunda vuelve a pintar los cuatro lados, con lo que el
+     arco se perdía. */
+  --busy-ring: color-mix(in oklab, var(--color-primary) 22%, transparent);
+
+  top: 50%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem;
+  border: 2px solid var(--busy-ring);
+  border-top-color: var(--color-primary);
+  border-radius: 9999px;
+  animation:
+    busy-in 160ms ease-out 140ms both,
+    busy-spin 700ms linear 140ms infinite;
+}
+
+/*
+ * Un enlace de los de siempre: una pastilla, una miniatura, un enlace del
+ * pie. No hay sitio para un aro encima, así que se apaga y respira. Sin
+ * movimiento se queda apagado, que ya dice que el toque llegó.
+ */
+[data-busy='inline'] {
+  animation: busy-breathe 1.1s ease-in-out 140ms infinite alternate forwards;
+}
+
+@keyframes busy-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes busy-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+/*
+ * Cambio de pantalla (View Transitions API). El router la crea; con
+ * `prefers-reduced-motion` no llega a crearla, así que estas reglas solo
+ * corren cuando hay movimiento.
+ *
+ * Una sola capa: la pantalla entera sube y la que se va se apaga rápido, para
+ * que la mirada se quede en la que entra. Dentro, la foto sube menos
+ * (`rise-less`), que es lo que da la profundidad. Sin capas con nombre: cada
+ * una rompería el cristal de los controles que lleva dentro.
+ *
+ * La pantalla que entra nunca es translúcida: solo se mueve. Safari no pinta
+ * `backdrop-filter` dentro de una capa con opacidad o con mezcla de colores,
+ * y los controles en cristal se quedaban sin desenfoque hasta el final de la
+ * transición. Por eso el fundido lo hace la que se va, que es una foto fija:
+ * va por delante (`z-index`) y, al apagarse, deja ver la nueva, que ya está
+ * entera debajo. Y las dos van sin `mix-blend-mode` (el navegador les pone
+ * `plus-lighter`, pensado para fundir las dos a la vez).
+ */
+/*
+ * El sentido del movimiento, en tres distancias. El router escribe
+ * `data-screen` en el <html> (`screen-transition.ts`): entrar en una pantalla
+ * más adentro (portada → sección → ficha) sube y volver atrás baja, así que
+ * el gesto de volver deshace el de entrar.
+ */
+:root {
+  --screen-from: 2.25rem;
+  --screen-to: -0.75rem;
+  --rise-from: -1.5rem;
+}
+
+:root[data-screen='back'] {
+  --screen-from: -2.25rem;
+  --screen-to: 0.75rem;
+  --rise-from: 1.5rem;
+}
+
+::view-transition-group(root) {
+  animation-duration: 440ms;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: screen-out 240ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: screen-in 440ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--screen-to));
+  }
+}
+
+@keyframes screen-in {
+  from {
+    transform: translateY(var(--screen-from));
+  }
+}

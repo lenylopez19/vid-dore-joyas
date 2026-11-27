@@ -1,0 +1,281 @@
+# Tienda de brazaletes: guía para agentes
+
+## Qué es
+Tienda de brazaletes para República Dominicana. Muestra el catálogo y cada
+pedido se cierra por WhatsApp: no hay carrito. Hoy es **solo el front y es
+estático**: los productos viven en un archivo, no hay API, cuentas ni pagos.
+Comparte diseño y base de código con la tienda de flores (`flower-shop`).
+
+- Interfaz en español. Código, archivos y rutas internas en inglés (la URL
+  que ve el cliente va en español: `/producto/:slug`).
+- Tres pantallas: la portada (destacadas, colores y catálogo), la sección
+  del catálogo (`/brazaletes`, `/colecciones/enredadera`; solo existen cuando
+  hay más de un diseño) y la ficha del producto.
+- Hoy se vende un solo diseño, el brazalete Enredadera, en seis colores: cada
+  color es un producto. Se lleva uno, o un pack de dos o tres con descuento.
+- El brazalete es de acero inoxidable con baño de oro 18K y circonias de talla
+  ovalada. La ficha del fabricante
+  está resumida al principio de `core/catalog/catalog.ts`.
+- Moneda: pesos dominicanos, se muestra `RD$3,400`.
+- Pensada primero para teléfono; en escritorio se adapta.
+- Cómo levantar y probar: `README.md`.
+- Dejar la tienda igual en otra máquina: `docs/instalar-en-otra-maquina.md`.
+
+## Estructura
+```
+apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
+  src/app/core/             Datos y lógica, sin interfaz.
+    shop.ts                 Nombre, WhatsApp, zonas de envío, horario y pago.
+    catalog/catalog.ts      Los productos (PRODUCTS), los packs y sus tipos.
+    catalog/categories.ts   Las secciones con pantalla propia (CATEGORIES).
+    catalog/photos.ts       Los anchos de cada foto y sus `srcset`.
+    seo.ts                  Qué ven Google, WhatsApp y los asistentes de IA.
+    story.ts                La voz de la tienda: la promesa, los sellos, la
+                            comparación y los momentos (portada y ficha).
+    faq.ts                  Las preguntas frecuentes (portada y FAQPage).
+    reviews.ts              Las opiniones y la nota de cada brazalete.
+    whatsapp.ts             Texto del pedido y enlace wa.me.
+  src/app/ui/               Kit de interfaz. Único lugar con clases de daisyUI.
+    photo.ts                Único sitio con <img>: elige ancho y formato.
+    stars.ts                La nota en estrellas (ui-stars).
+    badge.ts                Los distintivos del producto: «Más pedido» y el pack.
+    footer.ts               El pie, con los enlaces a las secciones.
+  src/app/pages/            home (portada), category (sección) y product.
+  src/app.routes.server.ts  Qué rutas se guardan ya pintadas al compilar.
+  src/styles/themes.css     Único archivo con colores.
+  public/products/          Fotos de los productos: la original y sus tamaños.
+  public/fonts/             La letra ya recortada (build-font.py).
+  scripts/                  check-style-rules.mjs, compose-photos.py,
+                            build-images.py, build-font.py, build-sitemap.mjs
+                            y build-llms.mjs (los dos últimos corren solos con
+                            `pnpm build`).
+image-sources/              Fotos originales, una por brazalete.
+```
+
+## Comandos
+pnpm se usa a través de Corepack: `corepack pnpm <comando>` funciona siempre;
+con `corepack enable` basta `pnpm <comando>`.
+
+| Tarea | Comando |
+|---|---|
+| Instalar dependencias | `pnpm install` |
+| Levantar la web (puerto 4600) | `pnpm dev` |
+| Reglas de interfaz y pruebas | `pnpm test` |
+| Revisar tipos | `pnpm typecheck` |
+| Compilar | `pnpm build` |
+
+Después de cambiar código de Angular, compila (`pnpm build`): la compilación
+revisa las plantillas.
+
+## Tareas frecuentes
+| Tarea | Dónde |
+|---|---|
+| Agregar o cambiar un color | `PRODUCTS` en `core/catalog/catalog.ts` (una llamada a `bracelet`) |
+| Cambiar los precios | `UNIT_PRICE` y `PACKS` en `core/catalog/catalog.ts` |
+| Cambiar la frase, la descripción o el «cómo llevarla» de un color | `mood`, `description` y `styling` en su `bracelet(...)` (`core/catalog/catalog.ts`) |
+| Cambiar los motivos («Por qué te va a enamorar») | `HIGHLIGHTS` en `core/catalog/catalog.ts` |
+| Cambiar la promesa, los sellos, la comparación o los momentos | `core/story.ts` |
+| Marcar un producto como «Más pedido» | `bestSeller: true` en el producto (`core/catalog/catalog.ts`) |
+| Cambiar el descuento de un pack | En ese pack de `PACKS`: `price` es lo que se cobra y `regularPrice` lo que costarían esos brazaletes sueltas. Para quitarlo, borra `regularPrice` |
+| Cambiar el número de WhatsApp, nombre, zona, horario o la dirección del sitio | `core/shop.ts` |
+| Cambiar el título o la descripción que salen en Google | `core/seo.ts` |
+| Cambiar el texto del pedido que llega por WhatsApp | `orderMessage` en `core/whatsapp.ts` |
+| Cambiar o agregar una pregunta frecuente | `FAQ` en `core/faq.ts` |
+| Publicar una opinión de un cliente | `REVIEWS` en `core/reviews.ts` |
+| Cambiar o agregar fotos | `FOTOS.md`: original en `image-sources/`, su entrada en `scripts/compose-photos.py`, y `python scripts/compose-photos.py` y `python scripts/build-images.py` |
+| Cambiar colores | `src/styles/themes.css` |
+| Usar un icono nuevo | Agrégalo al mapa de `ui/icon.ts` |
+| Usar otro componente de daisyUI | Agrégalo a `include` del `@plugin "daisyui"` en `styles/themes.css` |
+| Agregar otro diseño de brazalete | Un `CollectionId` nuevo y sus productos: su sección sale sola (`core/catalog/categories.ts`) |
+
+## Qué recurso usar
+| Tarea | Recurso |
+|---|---|
+| Componentes, signals, rutas o pruebas de Angular | Skill `angular-developer`; MCP `angular-cli` |
+| Clases, componentes o temas de daisyUI | Skill `daisyui`; MCP `daisyui`; https://daisyui.com/llms.txt |
+| Utilidades de Tailwind CSS 4 | https://tailwindcss.com/docs |
+| Pruebas | https://vitest.dev/llms.txt |
+| Iconos | https://lucide.dev/guide/packages/angular |
+
+Antes de escribir código de una tecnología, lee su documentación actual.
+
+## Reglas del proyecto
+Las cinco primeras se comprueban solas con `pnpm test`
+(`apps/web/scripts/check-style-rules.mjs`).
+
+- **Interfaz.** Las clases de daisyUI solo aparecen dentro de
+  `apps/web/src/app/ui/`. Las páginas usan esos componentes.
+- **Colores.** Solo colores semánticos del tema y los tokens propios
+  (`muted`, `stage-*`, `whatsapp`). Nada de colores fijos de
+  Tailwind, valores hex ni estilos en línea de color fuera de `themes.css`.
+- **Tailwind CSS 4** se configura en CSS: no existe `tailwind.config.js`.
+- **Fotos en `<ui-photo>`.** El único `<img>` del proyecto es el suyo.
+- **Fotos completas.** Cada foto de `public/products/` tiene sus cuatro anchos
+  y, la `-card`, su cuadrada para compartir: `python scripts/build-images.py`.
+  Las dos fotos de cada brazalete salen de su original con
+  `python scripts/compose-photos.py`.
+- **Datos fuera de las páginas.** Los productos y los datos de la tienda solo
+  se escriben en `core/`. Las páginas no llevan nombres, precios ni teléfonos.
+  Cuando haya API, cambia `core/catalog` y las páginas no se tocan.
+- **Pedido por WhatsApp.** Todo enlace a WhatsApp sale de `core/whatsapp.ts`.
+  El mensaje lleva el brazalete, el color, cuántos son y el total; con más de
+  una, deja dicho que los colores se pueden combinar.
+- **Packs.** Se lleva un brazalete, o un pack de dos o de tres que sale más
+  barato por unidad. El precio tachado de un pack (`regularPrice`) es el de
+  esos mismos brazaletes comprados sueltos, ni un peso más: `pnpm test` lo
+  comprueba. No se tachan precios «de antes» que nunca se cobraron.
+- **Widget de pedido.** Las pastillas de cuántos brazaletes y la ficha en cristal son un
+  solo componente (`ui/product.ts`, `ui-product-picker`): el mismo en la
+  portada, sobre la foto de la ficha y en la barra flotante de abajo. En la
+  ficha, el botón de pedir del widget que se está viendo respira, abre un halo
+  verde y lo cruza un brillo para llamar la atención (`attention`, en
+  `styles.css`); en la portada, no.
+- **Ganchos.** Hay dos, y salen del catálogo: «Más pedido» (`bestSeller`) y
+  el pack (`regularPrice` en los packs con descuento). Se pintan con
+  `ui-product-badges` (`ui/badge.ts`), el mismo en la tarjeta y en el widget
+  de pedido; el texto sale de `offerLabel` («3 por RD$3,600», «Ahorras
+  RD$750»). El rosa de acento es solo de ese distintivo. Tienen que ser
+  verdad: «Más pedido» lo lleva el color que más sale (uno, a lo sumo dos;
+  hoy ninguno, porque la tienda es nueva) y `price` es siempre lo que se
+  cobra y lo que va en el pedido.
+- **Se vende con emoción y con la verdad.** La tienda habla de lo que se
+  siente al llevarla (cada color tiene su frase, `mood`; la portada, su
+  promesa y sus momentos), y cada afirmación sobre el brazalete sale de la
+  ficha del fabricante:
+  - Sí se dice: acero inoxidable, que no se oxida ni mancha la piel; baño de
+    oro de 18 quilates; circonias de talla ovalada, engastadas; acero
+    hipoalergénico (lo declara el fabricante) y conformidad con REACH.
+  - Se dice tal cual: es un baño sobre acero, no oro macizo, y las piedras
+    son circonias. Los nombres (Zafiro, Rubí, Esmeralda) son el color.
+  - El acero no se oxida con el agua, pero el baño se cuida: no se promete
+    «a prueba de agua». El largo no viene en la ficha: no se publica hasta
+    medir el brazalete.
+  - Nunca: porcentajes de clientas satisfechas, reseñas inventadas, cuentas
+    regresivas, «quedan 3», ni garantías o devoluciones que la tienda no
+    haya decidido ofrecer. `pnpm test` revisa las más obvias.
+  - La comparación (`VERSUS`) habla de la «bisutería común» en general, con
+    «suele» y «puede»: no nombra ni describe a ninguna tienda.
+- **Opiniones.** Viven en `core/reviews.ts`, y de ahí salen las tres cosas a
+  la vez: las estrellas de la tarjeta del catálogo, la sección «Lo que dicen»
+  de la ficha y el `aggregateRating` del schema. Las reglas no son de estilo:
+  - Solo se publica lo que alguien escribió de verdad, con su permiso y con
+    fecha. Se corrigen tildes, nada más. Nunca se inventan ni se compran.
+  - Con menos de `MIN_REVIEWS` (tres) no se muestra nota: una media de una
+    sola opinión no es una media.
+  - Nunca una media sin las opiniones debajo, ni en pantalla ni en el schema.
+  - En la tienda (`JewelryStore`) no va `aggregateRating`: Google ignora las
+    valoraciones que un negocio se pone a sí mismo, y es la señal que hace
+    desconfiar. Las estrellas que cuentan son las del perfil de Google
+    Business; las del sitio solo acompañan.
+  - Hoy no hay ninguna: la tienda es nueva y `REVIEWS` está vacío. Si se
+    agregan de muestra, van con `example: true`; `pnpm test` falla si siguen
+    ahí cuando `SHOP.site` ya no es el dominio de ejemplo.
+  - Las estrellas son `ui-stars` (`ui/stars.ts`), en el dorado del tema
+    (`warning`), y es el único sitio donde se usa ese color.
+- **Dinero.** Enteros en pesos; se formatea con `formatDop` o el pipe `dop`.
+- **Legibilidad.** Texto pequeño con contraste 4.5:1: el texto secundario usa
+  `text-muted`, no opacidades bajas.
+- **Táctil.** Controles de 44 × 44 px o más, campos con letra de 16 px o más,
+  nada que dependa de pasar el cursor.
+- **Movimiento.** Las animaciones respetan `prefers-reduced-motion`.
+- **Carga.** La página tiene que verse al instante, también con datos lentos:
+  - Las pantallas se guardan ya pintadas al compilar (`outputMode: static`),
+    así que el HTML llega con los brazaletes dentro y el JavaScript solo los
+    adopta (hidratación). Nada de código que necesite `window`,
+    `getComputedStyle` ni `ResizeObserver` al construir un componente: eso va
+    en `afterNextRender` o detrás de `isPlatformBrowser`.
+  - Toda foto va en `<ui-photo>` (`ui/photo.ts`): es el único `<img>` del
+    proyecto. Lleva siempre `sizes` con el ancho real con que se verá, y
+    `priority` solo la que ya se ve al abrir la pantalla. Nunca `lazy` con
+    `fetchpriority="low"`: Chrome deja la foto sin cargar.
+  - De daisyUI solo entra en el CSS lo que se usa (`include` en `themes.css`).
+  - La letra es la recortada de `public/fonts/`, y se precarga en
+    `index.html`. Nada de fuentes ni scripts de otros dominios.
+  - Las demás pantallas se bajan solas cuando el navegador queda desocupado
+    (`preload.ts`), para que el toque no espere a la red. Nunca antes de que
+    la página esté cargada del todo, y nunca con ahorro de datos o red lenta:
+    primero se ve el brazalete, después se adelanta trabajo.
+- **Esperas con aviso.** Ninguna espera se queda muda: cada pantalla se trae
+  de la red la primera vez que se abre, y con mala señal son segundos. El
+  estado del cambio de pantalla vive en `core/navigation.ts`.
+  - **El aviso va en lo que se tocó.** El elemento que recibió el toque queda
+    marcado con `data-busy` mientras su pantalla viene en camino: una tarjeta
+    o una diapositiva (`surface`) se cubre con un velo y le gira un aro
+    encima; una pastilla, una miniatura o un enlace del pie (`inline`) se
+    apaga y respira. Lo marca `index.html`, que es también el único sitio que
+    decide qué toque hace esperar (enlace nuestro, a otra pantalla, en esta
+    pestaña), y lo quita `core/navigation.ts` cuando la pantalla llega o
+    falla. El aspecto está en `styles.css`.
+  - Todo sale a los 160 ms, no antes: casi todos los cambios de pantalla son
+    instantáneos y un velo que va y viene en un pestañeo es un parpadeo, no
+    un aviso.
+  - La barra de arriba (`ui/progress.ts`) es el respaldo, no el aviso: sale
+    cuando no hay elemento que apagar —volver atrás, el teclado— y mientras la
+    app se adopta. Con la app viva y un elemento marcado se queda quieta
+    (`barPhase`): dos avisos para una sola espera son uno de más.
+  - Si pasa de 2,2 s se suma el aviso de red lenta, y si no llegó, el de
+    reintentar (`ui-notice`).
+  - La barra se esconde con `data-phase`, nunca se muestra con él: al
+    compilar, el CSS que viaja dentro del HTML se queda solo con las reglas
+    que casan con lo que ya hay pintado, y una regla escrita para un estado
+    que todavía no existe se perdería. Por eso mismo el aspecto de `data-busy`
+    no viaja ahí: no pasa nada, porque la hoja entera llega con la página y
+    ese rato lo cubre la barra.
+  - Mientras la app se adopta no hay JavaScript propio que avise: ese aviso lo
+    enciende el toque desde `index.html`, con la fase `waking`, que se apaga
+    sola si la app no llega a tomar el mando. En cuanto la app está lista
+    marca el `<html>` con `data-ready` y la barra deja de encenderse desde
+    ahí.
+- **Buscadores y compartir.** Lo que se ve en Google y en la vista previa de
+  WhatsApp sale de `core/seo.ts`, y cada pantalla lo aplica con `Seo.apply()`:
+  título, descripción, dirección canónica, Open Graph y datos estructurados
+  (schema.org). Nada de meta etiquetas sueltas en las páginas ni en
+  `index.html`. Cada diseño y cada tipo con productos tiene su pantalla
+  (`CATEGORIES`): la ruta, el prerender y el sitemap salen del catálogo, y se
+  enlazan desde el pie y desde la ficha. No se hace pantalla de lo que ya es
+  el catálogo entero (por eso hoy no hay ninguna). Cada pantalla lleva un solo `<h1>`; en la portada va oculto
+  (`sr-only`) porque ahí el título lo dicen los brazaletes. Las direcciones que
+  salen afuera son completas y se arman con `SHOP.site`. `sitemap.xml`,
+  `robots.txt` y `llms.txt` los escribe `pnpm build` leyendo las canónicas y
+  los datos estructurados de cada pantalla, así que un producto nuevo entra
+  solo.
+- **Asistentes de IA.** Que un asistente sepa recomendar la tienda es parte
+  del trabajo de `core/seo.ts`: no hay nada aparte que mantener.
+  - La portada publica la tienda entera: `JewelryStore` con horario, envíos,
+    pago, rango de precios y `hasOfferCatalog` (cada brazalete con su precio
+    más bajo).
+  - Cada ficha publica un `Offer` por pack, no solo el rango, más `sku`,
+    `color`, `material`, `keywords` y `additionalProperty` (color, acabado,
+    piedras, detalles).
+  - Las preguntas frecuentes se escriben una sola vez en `core/faq.ts`: la
+    portada las muestra a la vista y `seo.ts` las publica como `FAQPage`.
+    Nunca se publica una pregunta que no se lea en pantalla.
+  - `llms.txt` (en la raíz del sitio) es la tienda en texto plano para los
+    asistentes; `build-llms.mjs` lo arma leyendo el schema.org ya compilado,
+    así que no se escribe a mano ni puede contradecir a la web.
+  - La nota viaja con el brazalete: `aggregateRating` en la ficha y en el catálogo
+    de la portada, y un par de opiniones citadas en `llms.txt`.
+  - `robots.txt` nombra a los rastreadores de los buscadores y de los
+    asistentes, y les deja leer y citar todo el sitio.
+  - Todo lo de arriba tiene que ser cierto: precio, envío y horario salen de
+    `core/`. Nada de reseñas, valoraciones ni premios inventados.
+- **Estilo.** Elegante, bonito, evocador y emocionante, dirigido a mujeres.
+  Limpio y con mucho aire: los brazaletes son el único color de la pantalla.
+- **Fotos.** Realistas, con luz suave: el brazalete puesto en la muñeca, sin
+  rostro; nada de ilustraciones ni recortes pegados. Cada producto parte de
+  una original en `image-sources/` y de ella salen dos fotos verticales 3:4
+  (896 × 1200) con `python scripts/compose-photos.py`:
+  1. `<slug>-1`: la foto a todo el ancho, con el brazalete un poco por encima
+     del centro y la parte de abajo fundida a blanco. Es la de la portada y
+     la ficha, y el blanco de abajo es donde se apoya el widget de pedido:
+     el brazalete nunca queda tapado por las pastillas.
+  2. `<slug>-card` (`cardImage`): un recorte cerrado sobre el brazalete, para
+     la tarjeta del catálogo, las burbujas de color y la miniatura del pedido.
+  `decorImage` es opcional y hoy ningún producto lo trae. `--theme-stage-*`
+  es el tono que queda detrás de las fotos en pantallas anchas. El
+  procedimiento completo está en `FOTOS.md`.
+- **Commits** pequeños, uno por paso.
+
+## Versiones
+Las mismas que flower-shop y Costeo de Pedidos: Angular 22.2, Tailwind CSS 4.3,
+daisyUI 5.8, TypeScript 6.0.3, Vitest 5.1, pnpm 12.18 y Node 24.

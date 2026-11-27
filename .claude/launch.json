@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pulseras-shop",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "--filter", "@pulseras-shop/web", "dev", "--port", "4600"],
+      "port": 4600
+    },
+    {
+      "name": "pulseras-shop-lan",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "--filter", "@pulseras-shop/web", "dev:lan", "--port", "4600"],
+      "port": 4600
+    }
+  ]
+}

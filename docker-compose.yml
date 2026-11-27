@@ -1,0 +1,14 @@
+# Tienda de flores en Docker: http://localhost:8083
+#   docker compose up -d --build
+# Se ve y se controla desde Docker Desktop (grupo "pulseras-shop").
+# Para trabajar en el código sigue usando `pnpm dev` (puerto 4400).
+name: pulseras-shop
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    # nginx sirviendo archivos estáticos: unos 10 MB.
+    mem_limit: 64m
+    ports:
+      - "8083:80"

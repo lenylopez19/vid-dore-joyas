@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vid Doré Joyas · Brazaletes de acero con baño de oro 18K</title>
+    <base href="/" />
+    <!-- viewport-fit=cover para las áreas seguras del iPhone. No se bloquea el zoom. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Brazaletes de acero inoxidable con baño de oro 18K y cristales. No se oxidan. Envío a todo el país y pagas al recibir."
+    />
+
+    <!-- Color de la barra del navegador. Es el blanco del tema; las pantallas
+         con escenario lo cambian al suyo con la directiva `uiTopColor`. -->
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Añadida a la pantalla de inicio se abre sin barras y el contenido pasa
+         por debajo del reloj (black-translucent): la foto llega al borde. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vid Doré" />
+
+    <!-- La letra, cuanto antes: es lo primero que se ve del texto. -->
+    <link
+      rel="preload"
+      href="/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <!--
+      EL TOQUE SE VE EN EL ACTO.
+
+      La pantalla llega ya pintada del compilador y la app tarda un momento en
+      adoptarla (hidratación), así que estos dos avisos no pueden esperar a
+      que haya JavaScript propio:
+
+      1. El elemento que recibió el toque queda marcado (`data-busy`) mientras
+         su pantalla viene en camino: se apaga y, si hay sitio, le gira un aro
+         encima (`styles.css`). Es el aviso principal, y lo pone este mismo
+         código también cuando la app ya tiene el mando: así hay un solo sitio
+         donde se decide qué toque hace esperar.
+      2. Mientras la app se adopta, un toque todavía no se puede atender: ahí
+         se enciende además la barra de arriba (`ui-progress`) con la fase
+         `waking`, que es suya para no pisar lo que diga la app después y se
+         apaga sola si la app no llegara a tomar el mando. En cuanto la app
+         está lista marca el <html> con `data-ready` y la barra ya no se
+         enciende de aquí: con la app viva, el aviso lo da el elemento tocado.
+
+      Los enlaces, mientras, siguen llevando a su sitio por su cuenta: son
+      enlaces de verdad y el navegador los sigue sin ayuda.
+    -->
+    <script>
+      (() => {
+        const BUSY = 'data-busy';
+        /** Lo que se apaga solo, si nadie lo quita porque nada llegó. */
+        const GIVE_UP_MS = 10000;
+
+        /* Qué toque hace esperar: un enlace nuestro, a otra pantalla, que el
+           navegador va a seguir en esta pestaña. */
+        const waits = (link) => {
+          if (link.target || link.hasAttribute('download')) return false;
+          if (typeof link.href !== 'string') return false;
+          const url = new URL(link.href, location.href);
+          return url.origin === location.origin && url.pathname !== location.pathname;
+        };
+
+        addEventListener(
+          'click',
+          (event) => {
+            if (event.defaultPrevented || event.button !== 0) return;
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            const link = event.target?.closest?.('a[href]');
+            for (const old of document.querySelectorAll('[' + BUSY + ']')) {
+              old.removeAttribute(BUSY);
+            }
+            if (!link || !waits(link)) return;
+
+            /* El enlace que tapa una tarjeta entera no se ve: lo que hay que
+               apagar es la tarjeta. Y el aro solo cabe encima de algo grande;
+               en una pastilla o un enlace de texto basta con que se apague. */
+            let hit = link;
+            if (getComputedStyle(link).position === 'absolute') hit = link.parentElement || link;
+            const box = hit.getBoundingClientRect();
+            const room =
+              getComputedStyle(hit).position !== 'static' && box.width > 120 && box.height > 120;
+
+            hit.setAttribute(BUSY, room ? 'surface' : 'inline');
+            setTimeout(() => hit.removeAttribute(BUSY), GIVE_UP_MS);
+          },
+          { capture: true },
+        );
+
+        addEventListener(
+          'pointerdown',
+          (event) => {
+            if (document.documentElement.hasAttribute('data-ready')) return;
+            if (!event.target?.closest?.('a[href],button,summary')) return;
+            const bar = document.querySelector('ui-progress');
+            if (!bar) return;
+            bar.setAttribute('data-phase', 'waking');
+            setTimeout(() => {
+              if (bar.getAttribute('data-phase') === 'waking') {
+                bar.setAttribute('data-phase', 'idle');
+              }
+            }, GIVE_UP_MS);
+          },
+          { capture: true, passive: true },
+        );
+      })();
+    </script>
+
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Activa JavaScript para ver el catálogo de brazaletes.</noscript>
+  </body>
+</html>

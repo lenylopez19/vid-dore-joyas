@@ -1,0 +1,110 @@
+# Compone las dos fotos de cada brazalete a partir de su original:
+#   image-sources/<slug>.<ext>  →  public/products/<slug>-1.webp     (ficha y portada)
+#                                  public/products/<slug>-card.webp  (tarjeta, burbuja, miniatura)
+#
+# Las originales son fotos de ambiente (la mano con el brazalete) y el brazalete
+# cae en el tercio de abajo, justo donde la web apoya el widget de pedido. Así
+# que la foto no se usa tal cual:
+#
+#   -1     La foto sube hasta dejar el brazalete un poco por encima del centro, y
+#          lo que queda libre abajo se funde a blanco: ahí va el widget.
+#   -card  Un recorte 3:4 cerrado sobre el brazalete, centrada.
+#
+# Las dos salen de 896 x 1200. Después corre `python scripts/build-images.py`
+# para sacar los anchos pequeños.
+#
+# Uso (desde apps/web):  python scripts/compose-photos.py
+# Para una foto nueva, agrega su entrada a PHOTOS con el centro del brazalete.
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+WEB = Path(__file__).resolve().parent.parent
+SOURCES = WEB.parent.parent / 'image-sources'
+PRODUCTS = WEB / 'public/products'
+
+WIDTH, HEIGHT = 896, 1200
+WEBP = {'quality': 88, 'method': 6}
+
+# A qué altura de la foto principal queda el centro del brazalete (0 arriba,
+# 1 abajo). El widget de pedido tapa desde 0.66 hacia abajo en un teléfono.
+BRACELET_AT = 0.47
+# Cuántos píxeles tarda la foto en fundirse al blanco de la página.
+FADE = 220
+
+# Por foto: `center` es el centro del brazalete en la original, en fracción
+# del ancho y del alto; `card` es el ancho del recorte de la tarjeta, en
+# fracción del ancho de la original; `zoom` acerca la foto principal.
+PHOTOS = {
+    'brazalete-zafiro': {'center': (0.51, 0.725), 'card': 0.62, 'zoom': 1.15},
+    'brazalete-navidad': {'center': (0.51, 0.725), 'card': 0.62, 'zoom': 1.15},
+    'brazalete-rubi': {'center': (0.51, 0.735), 'card': 0.80, 'zoom': 1.0},
+    'brazalete-esmeralda': {'center': (0.565, 0.65), 'card': 0.80, 'zoom': 1.0},
+    'brazalete-rosa': {'center': (0.575, 0.655), 'card': 0.80, 'zoom': 1.0},
+    'brazalete-cristal': {'center': (0.52, 0.745), 'card': 0.80, 'zoom': 1.0},
+}
+
+
+def source(slug: str) -> Image.Image:
+    found = sorted(SOURCES.glob(f'{slug}.*'))
+    if not found:
+        raise SystemExit(f'Falta image-sources/{slug}.(jpg|webp|png)')
+    return Image.open(found[0]).convert('RGB')
+
+
+def main_photo(image: Image.Image, center: tuple[float, float], zoom: float) -> Image.Image:
+    """La foto a todo el ancho, subida para que el brazalete quede en BRACELET_AT,
+    y fundida a blanco donde se acaba."""
+    scale = WIDTH * zoom / image.width
+    scaled = image.resize(
+        (round(image.width * scale), round(image.height * scale)), Image.LANCZOS
+    )
+    left = round(center[0] * scaled.width - WIDTH / 2)
+    left = max(0, min(left, scaled.width - WIDTH))
+    top = round(center[1] * scaled.height - BRACELET_AT * HEIGHT)
+    top = max(0, top)
+
+    canvas = np.full((HEIGHT, WIDTH, 3), 255, dtype=np.float32)
+    rows = min(HEIGHT, scaled.height - top)
+    photo = np.asarray(scaled.crop((left, top, left + WIDTH, top + rows)), dtype=np.float32)
+
+    # 1 donde manda la foto, 0 donde ya es blanco: baja con suavidad al final.
+    keep = np.ones(rows, dtype=np.float32)
+    if rows < HEIGHT:
+        fade = min(FADE, rows)
+        ramp = np.linspace(1, 0, fade)
+        keep[rows - fade :] = ramp * ramp * (3 - 2 * ramp)
+    keep = keep[:, None, None]
+    canvas[:rows] = photo * keep + 255 * (1 - keep)
+    return Image.fromarray(canvas.round().astype(np.uint8))
+
+
+def card_photo(image: Image.Image, center: tuple[float, float], width: float) -> Image.Image:
+    """Recorte 3:4 con el brazalete en el centro, sin salirse de la foto."""
+    w = width * image.width
+    h = w * HEIGHT / WIDTH
+    cx, cy = center[0] * image.width, center[1] * image.height
+    # Si el recorte no cabe hacia abajo, sube: el brazalete queda algo más baja.
+    top = min(max(0, cy - h / 2), image.height - h)
+    left = min(max(0, cx - w / 2), image.width - w)
+    box = (round(left), round(top), round(left + w), round(top + h))
+    return image.crop(box).resize((WIDTH, HEIGHT), Image.LANCZOS)
+
+
+def main() -> None:
+    PRODUCTS.mkdir(parents=True, exist_ok=True)
+    for slug, spec in PHOTOS.items():
+        image = source(slug)
+        main_photo(image, spec['center'], spec['zoom']).save(
+            PRODUCTS / f'{slug}-1.webp', 'WEBP', **WEBP
+        )
+        card_photo(image, spec['center'], spec['card']).save(
+            PRODUCTS / f'{slug}-card.webp', 'WEBP', **WEBP
+        )
+        print(f'  {slug}: {image.width} x {image.height}')
+    print(f'OK {len(PHOTOS)} brazaletes. Ahora: python scripts/build-images.py')
+
+
+if __name__ == '__main__':
+    main()

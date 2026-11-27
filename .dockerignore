@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+**/*.tsbuildinfo
+.git
+.claude
+.env
+.env.*
+image-sources
+docs

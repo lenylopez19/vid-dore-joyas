@@ -1,0 +1,69 @@
+# Cómo se hacen las fotos de los productos
+
+Guía para repetir el mismo resultado al agregar un color o cambiar una foto.
+Las reglas de estilo están en [AGENTS.md](AGENTS.md); aquí está el
+procedimiento.
+
+Cada brazalete parte de **una foto original**: el brazalete puesto en la muñeca,
+vertical (3:4 o 9:16), con luz suave. De ella salen dos fotos de 896 × 1200:
+
+| Archivo | Qué es | Dónde se ve |
+|---|---|---|
+| `<slug>-1` | La foto a todo el ancho, subida para que el brazalete quede un poco por encima del centro, y fundida a blanco abajo | Portada y ficha: abajo se apoya el widget de pedido |
+| `<slug>-card` | Un recorte cerrado sobre el brazalete, centrada | Tarjeta del catálogo, burbujas de color y miniatura del pedido |
+
+El `<slug>` es el del producto en `PRODUCTS` (`core/catalog/catalog.ts`).
+
+Los scripts necesitan Python 3 con `pillow` y `numpy`
+(`pip install pillow numpy`).
+
+## 1. Guardar la original
+
+En `image-sources/`, con el nombre del producto: `image-sources/<slug>.jpg`
+(o `.webp`, `.png`). Cuanto más grande, mejor: desde 1100 px de ancho se ve
+nítida en cualquier pantalla. Cuatro de las actuales miden 432 px y se ven
+suaves en pantallas grandes: conviene cambiarlas cuando haya mejores.
+
+## 2. Decir dónde está el brazalete
+
+En `apps/web/scripts/compose-photos.py`, agrega o ajusta la entrada de `PHOTOS`:
+
+```python
+'brazalete-zafiro': {'center': (0.51, 0.725), 'card': 0.62, 'zoom': 1.15},
+```
+
+- `center`: el centro del brazalete en la original, como fracción del ancho y
+  del alto (0.5, 0.5 es el centro de la foto).
+- `card`: el ancho del recorte de la tarjeta, como fracción del ancho de la
+  original. Más chico, más cerca.
+- `zoom`: cuánto se acerca la foto principal. Con 1.0 entra todo el ancho.
+
+## 3. Componer y sacar los tamaños
+
+```bash
+python apps/web/scripts/compose-photos.py
+```
+
+```bash
+python apps/web/scripts/build-images.py
+```
+
+El primero deja `<slug>-1.webp` y `<slug>-card.webp` en
+`apps/web/public/products/`. El segundo saca de cada una sus cuatro anchos en
+AVIF y WebP, y de la `-card` el cuadrado `<slug>-share.jpg` que se ve al
+compartir el enlace por WhatsApp. `pnpm test` avisa si a alguna foto le falta
+un tamaño.
+
+## 4. Comprobar
+
+Levanta la web (`pnpm dev`) y mira en un teléfono la portada y la ficha: la
+brazalete entera tiene que verse **por encima** del widget de pedido, sin que
+las pastillas la tapen. Si queda debajo, sube `center` (segundo número más
+alto) o baja `BRACELET_AT` en el script.
+
+## Fotos nuevas
+
+Si se generan o se toman fotos nuevas, que sigan el estilo de las actuales:
+realistas, el brazalete puesto en la muñeca sin que se vea el rostro, luz suave,
+fondo claro y desenfocado, manga blanca. Ganan mucho si dejan aire arriba y
+abajo del brazalete.
