@@ -105,6 +105,23 @@ estáticos; para las rutas que no existan como archivo, que sirva
 `index.csr.html`. La compilación deja también `sitemap.xml`, `robots.txt` y
 `llms.txt`.
 
+## Publicar
+
+El sitio vive en GitHub Pages, en https://viddorejoyas.com. Cada cambio que
+llega a `main` se publica solo: `.github/workflows/deploy.yml` corre las
+pruebas, compila y sube `apps/web/dist/web/browser`. El avance se ve en la
+pestaña Actions del repositorio (`lenylopez19/vid-dore-joyas`).
+
+```bash
+git push
+```
+
+El dominio se compró en Spaceship y apunta a GitHub Pages con estos registros
+DNS: cuatro `A` en la raíz (`185.199.108.153`, `185.199.109.153`,
+`185.199.110.153`, `185.199.111.153`) y un `CNAME` de `www` a
+`lenylopez19.github.io`. `apps/web/public/CNAME` le dice a GitHub qué dominio
+es: no se borra.
+
 Las reglas del proyecto y la guía para agentes están en [AGENTS.md](AGENTS.md).
 Para dejar la tienda igual en otra computadora, sigue
 [docs/instalar-en-otra-maquina.md](docs/instalar-en-otra-maquina.md).
