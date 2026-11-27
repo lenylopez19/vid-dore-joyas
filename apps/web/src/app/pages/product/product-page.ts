@@ -8,7 +8,7 @@ import { formatDop } from '../../core/money';
 import { productRating, productReviews, reviewDate, type Review } from '../../core/reviews';
 import { productSeo, Seo } from '../../core/seo';
 import { DELIVERY_ZONES, SHOP } from '../../core/shop';
-import { MOTION, SEALS, VERSUS } from '../../core/story';
+import { MODEL, MODEL_VIEWS, MOTION, SEALS, VERSUS } from '../../core/story';
 import { orderMessage, toOrderItem, whatsappLink } from '../../core/whatsapp';
 import {
   ActionBar,
@@ -21,6 +21,7 @@ import {
   Highlight,
   Icon,
   IconButton,
+  Model,
   Photo,
   ProductBubble,
   Seal,
@@ -30,6 +31,7 @@ import {
   Stars,
   InView,
   ProductPicker,
+  Switch,
   Tag,
   Versus,
 } from '../../ui';
@@ -48,6 +50,7 @@ import {
     Highlight,
     Icon,
     IconButton,
+    Model,
     Photo,
     ProductBubble,
     Seal,
@@ -57,6 +60,7 @@ import {
     Spec,
     InView,
     ProductPicker,
+    Switch,
     Tag,
     Versus,
   ],
@@ -99,7 +103,8 @@ import {
             #photos="uiCarousel"
             [label]="'Fotos de ' + view.product.name"
             [count]="view.product.images.length"
-            class="h-[80svh] max-h-216 min-h-132 lg:h-full"
+            class="h-[80svh] max-h-216 min-h-132 transition-opacity duration-500 lg:h-full"
+            [class.opacity-0]="showsModel()"
           >
             @for (image of view.product.images; track image.src; let first = $first) {
               <!-- Cada foto ocupa el ancho del carrusel: la pantalla en el
@@ -110,13 +115,41 @@ import {
                 [src]="image.src"
                 [alt]="image.alt"
                 sizes="(min-width: 1024px) 34rem, 100vw"
-                [priority]="first"
+                [priority]="first && !view.product.model"
                 imgClass="size-full rise-less object-cover"
               />
             }
           </ui-carousel>
 
-          @if (view.product.images.length > 1) {
+          <!-- La primera imagen: el brazalete en 3D, girando, como en la
+               portada: un cuadrado centrado sobre las fotos. Al pasar a otro
+               color es el mismo modelo con otras piedras. -->
+          @if (view.product.model; as model) {
+            <ui-model
+              class="pointer-events-none absolute top-[39%] left-1/2 w-full max-w-[48svh] -translate-x-1/2 -translate-y-[40%] transition-opacity duration-500"
+              [class.opacity-0]="!showsModel()"
+              [gems]="model.gems"
+              [poster]="model.poster"
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              priority
+              [label]="view.product.name + ', ' + views.model + ' girando'"
+              [paused]="prefersPhoto()"
+            />
+            <!-- Modelo 3D o foto, debajo de los botones de arriba. -->
+            <div
+              class="pointer-events-none absolute inset-x-5 top-0 z-20 flex justify-end pt-top-clear lg:pt-5"
+            >
+              <ui-switch
+                class="pointer-events-auto mt-14"
+                [label]="views.heading + ' el ' + view.product.name"
+                [options]="viewOptions"
+                [selected]="prefersPhoto() ? 'photo' : 'model'"
+                (pick)="prefersPhoto.set($event === 'photo')"
+              />
+            </div>
+          }
+
+          @if (view.product.images.length > 1 && !showsModel()) {
             <div class="absolute inset-x-5 top-1/2 z-20 hidden justify-between md:flex">
               <button
                 uiIconButton
@@ -143,7 +176,7 @@ import {
             uiInView
             (inView)="pickerInView.set($event)"
           >
-            @if (view.product.images.length > 1) {
+            @if (view.product.images.length > 1 && !showsModel()) {
               <ui-dots [count]="photos.stops()" [active]="photos.index()" />
             }
 
@@ -155,6 +188,7 @@ import {
               [name]="view.product.name"
               [detail]="view.product.color"
               [image]="view.product.cardImage"
+              [model]="view.product.model ?? null"
               [orderHref]="orderLink() ?? ''"
               [orderLabel]="orderLabel()"
               [bestSeller]="view.product.bestSeller"
@@ -406,6 +440,8 @@ import {
           [name]="view.product.name"
           [detail]="view.product.color"
           [image]="view.product.cardImage"
+          [model]="view.product.model ?? null"
+          [paused]="pickerInView()"
           [orderHref]="orderLink() ?? ''"
           [orderLabel]="orderLabel()"
           [bestSeller]="view.product.bestSeller"
@@ -455,6 +491,15 @@ export class ProductPage {
     const pack = product && (findPack(product, this.packId()) ?? product.packs[0]);
     return product && pack ? { product, pack } : null;
   });
+  protected readonly views = MODEL;
+  protected readonly viewOptions = MODEL_VIEWS;
+  /** Se eligió ver la foto; se respeta al pasar de un color a otro. */
+  protected readonly prefersPhoto = signal(false);
+  /** Lo que se ve ahora es el modelo; si no, las fotos. */
+  protected readonly showsModel = computed(
+    () => !this.prefersPhoto() && !!this.product()?.model,
+  );
+
   /** Mientras se vea el widget sobre la foto, el de abajo se queda escondido. */
   protected readonly pickerInView = signal(true);
 

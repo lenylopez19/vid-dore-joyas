@@ -8,6 +8,7 @@ import { Button } from './button';
 import { FrostedOption } from './choice';
 import { DopPipe } from './dop.pipe';
 import { Icon } from './icon';
+import { Model, type ModelSource } from './model';
 import { Photo } from './photo';
 import { Stars } from './stars';
 
@@ -48,7 +49,7 @@ export class ProductBubble {
  */
 @Component({
   selector: 'ui-product-card',
-  imports: [RouterLink, Photo, ProductBadges, Stars],
+  imports: [RouterLink, Model, Photo, ProductBadges, Stars],
   template: `
     <a
       [routerLink]="link()"
@@ -57,12 +58,23 @@ export class ProductBubble {
     ></a>
     <!-- Se ve a un 62% del ancho de la tarjeta: una columna en el móvil,
          dos desde sm y tres desde lg, dentro de un máximo de 72rem. -->
-    <ui-photo
-      class="pointer-events-none absolute inset-y-0 right-0 h-full w-[62%]"
-      [src]="image()"
-      sizes="(min-width: 1024px) 232px, (min-width: 640px) calc(31vw - 20px), calc(62vw - 25px)"
-      imgClass="size-full origin-right fade-left object-cover transition-transform duration-500 group-hover:scale-105"
-    />
+    @if (model(); as model) {
+      <!-- El brazalete en 3D, a la derecha y centrado: la mitad de la
+           tarjeta, para que el nombre no lo pise. -->
+      <ui-model
+        class="pointer-events-none absolute top-1/2 -right-2 w-[52%] -translate-y-1/2"
+        [gems]="model.gems"
+        [poster]="model.poster"
+        sizes="(min-width: 1024px) 189px, (min-width: 640px) calc(26vw - 14px), calc(52vw - 21px)"
+      />
+    } @else {
+      <ui-photo
+        class="pointer-events-none absolute inset-y-0 right-0 h-full w-[62%]"
+        [src]="image()"
+        sizes="(min-width: 1024px) 232px, (min-width: 640px) calc(31vw - 20px), calc(62vw - 25px)"
+        imgClass="size-full origin-right fade-left object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+    }
     <div class="pointer-events-none relative z-10 flex w-[58%] flex-col items-start p-6">
       <ui-product-badges class="mb-3" [bestSeller]="bestSeller()" [offer]="offer()" />
       <h2 class="text-xl leading-tight font-medium text-balance">{{ name() }}</h2>
@@ -102,6 +114,8 @@ export class ProductCard {
   /** Precio normal ya formateado, solo si está en oferta: sale tachado. */
   readonly regularPrice = input<string | null>(null);
   readonly image = input.required<string>();
+  /** El modelo 3D del brazalete: si lo trae, va en vez de la foto. */
+  readonly model = input<ModelSource | null>(null);
   readonly link = input.required<string | readonly string[]>();
   /** Lleva el distintivo «Más pedido». */
   readonly bestSeller = input(false, { transform: booleanAttribute });
@@ -143,6 +157,7 @@ export interface PickerPack {
     DopPipe,
     FrostedOption,
     Icon,
+    Model,
     Photo,
     ProductBadges,
   ],
@@ -202,15 +217,30 @@ export interface PickerPack {
     </div>
 
     <ng-template #card>
-      <!-- La misma brazalete en pequeño, de borde a borde de la tarjeta. -->
-      <span class="w-14 shrink-0 self-stretch overflow-hidden rounded-2xl">
-        <ui-photo
-          class="size-full"
-          [src]="image()"
-          sizes="56px"
-          imgClass="size-full scale-110 object-cover"
-        />
-      </span>
+      <!-- El mismo brazalete en pequeño: su modelo 3D sobre el tono del
+           escenario o, si no lo trae, la foto de borde a borde. -->
+      @if (model(); as model) {
+        <span
+          class="flex w-14 shrink-0 items-center self-stretch overflow-hidden rounded-2xl bg-stage-mid"
+        >
+          <ui-model
+            class="w-full scale-115"
+            [gems]="model.gems"
+            [poster]="model.poster"
+            [paused]="paused()"
+            sizes="64px"
+          />
+        </span>
+      } @else {
+        <span class="w-14 shrink-0 self-stretch overflow-hidden rounded-2xl">
+          <ui-photo
+            class="size-full"
+            [src]="image()"
+            sizes="56px"
+            imgClass="size-full scale-110 object-cover"
+          />
+        </span>
+      }
       <span class="min-w-0 flex-1">
         @if (heading() === 'h1') {
           <h1 class="line-clamp-2 text-lg leading-tight font-medium text-balance">{{ name() }}</h1>
@@ -246,6 +276,10 @@ export class ProductPicker {
   /** El color del brazalete, para la línea pequeña: "Azul zafiro". */
   readonly detail = input.required<string>();
   readonly image = input.required<string>();
+  /** El modelo 3D del brazalete: si lo trae, la miniatura es el modelo y no la foto. */
+  readonly model = input<ModelSource | null>(null);
+  /** El widget no se está viendo (la barra de abajo, escondida): su modelo no gira. */
+  readonly paused = input(false, { transform: booleanAttribute });
   /** Enlace a la ficha del producto; vacío cuando ya se está en ella. */
   readonly link = input<readonly string[] | string | null>(null);
   readonly orderHref = input.required<string>();

@@ -50,6 +50,7 @@ import { Button, Chip, DopPipe, Icon, ProductCard, SiteFooter } from '../../ui';
               [bestSeller]="product.bestSeller"
               [offer]="offer(product)"
               [image]="product.cardImage"
+              [model]="product.model ?? null"
               [link]="['/producto', product.slug]"
             />
           </li>

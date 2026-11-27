@@ -19,7 +19,16 @@ import { formatDop } from '../../core/money';
 import { productRating } from '../../core/reviews';
 import { homeSeo, Seo } from '../../core/seo';
 import { DELIVERY_ZONES, SHOP } from '../../core/shop';
-import { CLOSING, MANIFESTO, MOMENTS, MOTION, SEALS, VERSUS } from '../../core/story';
+import {
+  CLOSING,
+  MANIFESTO,
+  MODEL,
+  MODEL_VIEWS,
+  MOMENTS,
+  MOTION,
+  SEALS,
+  VERSUS,
+} from '../../core/story';
 import { contactLink, orderMessage, toOrderItem, whatsappLink } from '../../core/whatsapp';
 import {
   Button,
@@ -31,6 +40,7 @@ import {
   Highlight,
   Icon,
   IconButton,
+  Model,
   Photo,
   ProductBubble,
   ProductCard,
@@ -38,6 +48,7 @@ import {
   Seal,
   SiteFooter,
   Slide,
+  Switch,
   Versus,
   type IconName,
 } from '../../ui';
@@ -71,6 +82,7 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
     Highlight,
     Icon,
     IconButton,
+    Model,
     Photo,
     ProductBubble,
     ProductCard,
@@ -78,6 +90,7 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
     Seal,
     SiteFooter,
     Slide,
+    Switch,
     Versus,
   ],
   template: `
@@ -124,20 +137,53 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
                 class="absolute inset-0"
                 [attr.aria-label]="'Ver ' + product.name"
               >
-                <!-- Ocupa la pantalla de ancho en el móvil; desde md la
+                <!-- La foto es la segunda imagen: se ve al elegirla en el
+                     interruptor (o siempre, si el producto no trae modelo).
+                     Ocupa la pantalla de ancho en el móvil; desde md la
                      diapositiva es media pantalla y la foto va a su altura. -->
                 <ui-photo
-                  class="size-full"
+                  class="size-full transition-opacity duration-500"
+                  [class.opacity-0]="showsModel(product)"
                   [src]="product.images[0].src"
                   [alt]="product.images[0].alt"
                   sizes="(min-width: 768px) 59vh, 100vw"
-                  [priority]="first"
+                  [priority]="first && !product.model"
                   imgClass="mx-auto block size-full rise-less object-cover object-top md:w-auto md:fade-x"
                 />
+                <!-- La primera imagen: el brazalete en 3D, girando. Un cuadrado
+                     centrado, con el aro un poco por encima del medio de la
+                     diapositiva; abajo queda el widget de pedido. -->
+                @if (product.model; as model) {
+                  <ui-model
+                    class="absolute top-[39%] left-1/2 w-full max-w-[48svh] -translate-x-1/2 -translate-y-[40%] transition-opacity duration-500"
+                    [class.opacity-0]="!showsModel(product)"
+                    [gems]="model.gems"
+                    [poster]="model.poster"
+                    sizes="(min-width: 768px) 48vh, 100vw"
+                    [priority]="first"
+                    [label]="product.name + ', ' + views.model + ' girando'"
+                    [paused]="prefersPhoto(product)"
+                  />
+                }
               </a>
               <div
                 class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-linear-to-b from-transparent to-base-100"
               ></div>
+
+              <!-- Modelo 3D o foto: arriba a la derecha, debajo de la
+                   cabecera. Ahí no tapa el brazalete ni en el modelo ni en
+                   la foto. -->
+              @if (product.model) {
+                <div class="pointer-events-none absolute inset-x-5 top-0 flex justify-end pt-top-clear">
+                  <ui-switch
+                    class="pointer-events-auto mt-17"
+                    [label]="views.heading + ' el ' + product.name"
+                    [options]="viewOptions"
+                    [selected]="prefersPhoto(product) ? 'photo' : 'model'"
+                    (pick)="chooseView(product, $event)"
+                  />
+                </div>
+              }
 
               <div class="absolute inset-x-5 bottom-14 mx-auto flex max-w-md">
                 <ui-product-picker
@@ -146,6 +192,7 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
                   [name]="product.name"
                   [detail]="product.color"
                   [image]="product.cardImage"
+                  [model]="product.model ?? null"
                   [link]="['/producto', product.slug]"
                   [orderHref]="orderLink(product)"
                   [orderLabel]="orderLabel(product)"
@@ -259,6 +306,7 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
                 [offer]="offer(product)"
                 [rating]="rating(product)"
                 [image]="product.cardImage"
+                [model]="product.model ?? null"
                 [link]="['/producto', product.slug]"
               />
             </li>
@@ -462,6 +510,9 @@ export class HomePage {
   protected readonly versus = VERSUS;
   protected readonly moments = MOMENTS;
   protected readonly motion = MOTION;
+  protected readonly views = MODEL;
+  /** Las dos imágenes de cada destacado: primero el modelo 3D, después la foto. */
+  protected readonly viewOptions = MODEL_VIEWS;
   /** El primer color que ya tiene clip; sin ninguno, la sección no sale. */
   protected readonly moving = PRODUCTS.find((product) => product.video) ?? null;
   protected readonly closing = CLOSING;
@@ -510,6 +561,28 @@ export class HomePage {
   /** Lo que dice el distintivo de oferta de la tarjeta; vacío si no hay oferta. */
   protected offer(product: Product): string | null {
     return offerLabel(product, defaultPack(product));
+  }
+
+  /** Los destacados en los que se pidió ver la foto, por slug. */
+  private readonly photos = signal<ReadonlySet<string>>(new Set());
+
+  /** En este destacado se eligió la foto en vez del modelo. */
+  protected prefersPhoto(product: Product): boolean {
+    return this.photos().has(product.slug);
+  }
+
+  /** Lo que se ve ahora es el modelo; si no, la foto. */
+  protected showsModel(product: Product): boolean {
+    return !!product.model && !this.prefersPhoto(product);
+  }
+
+  protected chooseView(product: Product, view: string): void {
+    this.photos.update((photos) => {
+      const next = new Set(photos);
+      if (view === 'photo') next.add(product.slug);
+      else next.delete(product.slug);
+      return next;
+    });
   }
 
   /** Pack elegido en cada destacado, por slug. Vacío: el de por defecto. */
