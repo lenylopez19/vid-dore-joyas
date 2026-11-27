@@ -8,6 +8,7 @@
     "dev": "ng serve",
     "dev:lan": "ng serve --host 0.0.0.0",
     "build": "ng build && node scripts/build-sitemap.mjs && node scripts/build-llms.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
     "test": "node scripts/check-style-rules.mjs && ng test --watch=false",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "lint": "node scripts/check-style-rules.mjs"

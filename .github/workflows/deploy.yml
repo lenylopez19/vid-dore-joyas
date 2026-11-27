@@ -39,16 +39,16 @@ jobs:
       - name: Compilar
         run: pnpm build
 
-      # GitHub Pages sirve 404.html para las rutas que no existen como
-      # archivo: ahí va la app sin pintar, que redirige a la portada.
-      - name: Página para rutas que no existen
-        run: cp apps/web/dist/web/browser/index.csr.html apps/web/dist/web/browser/404.html
+      # Cada pantalla como `x.html` (sin redirección a la barra final) y el
+      # 404.html para las rutas que no existen: scripts/build-pages.mjs.
+      - name: Preparar para GitHub Pages
+        run: pnpm build:pages
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/web/dist/web/browser
+          path: apps/web/dist/web/pages
 
   deploy:
     needs: build

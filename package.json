@@ -8,6 +8,7 @@
     "dev": "corepack pnpm --filter @pulseras-shop/web dev",
     "dev:lan": "corepack pnpm --filter @pulseras-shop/web dev:lan",
     "build": "corepack pnpm --filter @pulseras-shop/web build",
+    "build:pages": "corepack pnpm --filter @pulseras-shop/web build:pages",
     "test": "corepack pnpm --filter @pulseras-shop/web test",
     "typecheck": "corepack pnpm --filter @pulseras-shop/web typecheck"
   },
