@@ -2,7 +2,8 @@ import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { PHOTO_HEIGHT, PHOTO_WIDTH, photoSrcSet } from '../core/catalog/photos';
 
 /**
- * Foto de un producto. Siempre 3:4, y siempre del tamaño con que se va a ver:
+ * Foto de un producto. Siempre 3:4 (o cuadrada, con `square`: la imagen fija
+ * del modelo 3D), y siempre del tamaño con que se va a ver:
  * el navegador elige el ancho por `sizes` y el formato por el orden de
  * `<picture>` (AVIF si puede, WebP si no).
  *
@@ -29,7 +30,7 @@ import { PHOTO_HEIGHT, PHOTO_WIDTH, photoSrcSet } from '../core/catalog/photos';
         [attr.sizes]="sizes()"
         [attr.alt]="alt()"
         [width]="width"
-        [height]="height"
+        [height]="square() ? width : height"
         [attr.loading]="priority() ? null : 'lazy'"
         [attr.fetchpriority]="priority() ? 'high' : null"
         [attr.decoding]="priority() ? null : 'async'"
@@ -47,6 +48,8 @@ export class Photo {
   readonly alt = input('');
   /** La foto que ya se ve al abrir: se carga cuanto antes. */
   readonly priority = input(false, { transform: booleanAttribute });
+  /** La imagen es cuadrada (896 × 896) y no 3:4: la del modelo 3D. */
+  readonly square = input(false, { transform: booleanAttribute });
   /** Clases del `<img>`: el recorte y el encuadre los pone quien la usa. */
   readonly imgClass = input('');
 

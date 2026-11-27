@@ -10,6 +10,9 @@
 # respaldo para navegadores viejos. El ancho mayor en WebP es la propia foto
 # original, que no se toca.
 #
+# También pasan por aquí las imágenes fijas del modelo 3D (`<slug>-model.webp`,
+# cuadradas y sin fondo), que salen de `node scripts/build-model-posters.mjs`.
+#
 # Uso (desde apps/web):  python scripts/build-images.py
 # Con `--force` rehace también las que ya están al día.
 import sys
@@ -24,7 +27,9 @@ PRODUCTS = WEB / 'public/products'
 # Anchos en píxeles. 224 para miniaturas y burbujas, 448 para la tarjeta del
 # catálogo, 640 y 896 para la foto grande (896 cubre un móvil a 2x).
 WIDTHS = (224, 448, 640, 896)
-RATIO = 1200 / 896
+# Lo que mide cada original: las fotos, 3:4; la imagen del modelo 3D, cuadrada.
+PHOTO = (896, 1200)
+MODEL = (896, 896)
 WEBP = {'quality': 82, 'method': 6}
 AVIF = {'quality': 70, 'speed': 1}
 
@@ -46,7 +51,7 @@ def masters() -> list[Path]:
 def resized(image: Image.Image, width: int) -> Image.Image:
     """Reduce la foto. Con transparencia, mezcla sobre alfa premultiplicado:
     si no, el color de fuera del recorte se cuela en el borde y deja halo."""
-    size = (width, round(width * RATIO))
+    size = (width, round(width * image.height / image.width))
     if image.mode != 'RGBA':
         return image.convert('RGB').resize(size, Image.LANCZOS)
 
@@ -85,8 +90,9 @@ def main() -> None:
     for master in found:
         stamp = master.stat().st_mtime
         image = Image.open(master)
-        if image.size != (896, 1200):
-            print(f'  ! {master.name}: mide {image.size}, se esperaba (896, 1200)')
+        expected = MODEL if master.stem.endswith('-model') else PHOTO
+        if image.size != expected:
+            print(f'  ! {master.name}: mide {image.size}, se esperaba {expected}')
         cache: dict[int, Image.Image] = {}
         for width in WIDTHS:
             # El ancho mayor en WebP ya es la foto original.

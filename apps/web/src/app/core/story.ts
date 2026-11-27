@@ -118,6 +118,23 @@ export const MOTION = {
   note: 'Animación hecha a partir de la foto del brazalete.',
 } as const;
 
+/**
+ * El brazalete en 3D de la portada y la foto que tiene detrás. El modelo es un
+ * dibujo hecho a partir de las fotos, y se llama por su nombre: «Modelo 3D»,
+ * nunca «foto» ni «video».
+ */
+export const MODEL = {
+  heading: 'Cómo verlo',
+  model: 'Modelo 3D',
+  photo: 'Foto',
+} as const;
+
+/** Las dos imágenes del brazalete, en su orden: primero el modelo, después la foto. */
+export const MODEL_VIEWS = [
+  { id: 'model', label: MODEL.model },
+  { id: 'photo', label: MODEL.photo },
+] as const;
+
 /** La última palabra antes del pie: ya solo falta elegir. */
 export const CLOSING = {
   heading: 'Tu color te está esperando',

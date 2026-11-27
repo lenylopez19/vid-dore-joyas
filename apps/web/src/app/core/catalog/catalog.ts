@@ -22,6 +22,28 @@ export interface ProductVideo {
   poster: string;
 }
 
+/** Un color en rojo, verde y azul, cada uno de 0 a 1. */
+export type GemColor = readonly [number, number, number];
+
+/**
+ * El brazalete en tres dimensiones: un modelo dibujado a partir de sus fotos,
+ * que gira en la portada. La forma es la del diseño (`ui/model/`); aquí va lo
+ * que cambia de un color a otro.
+ */
+export interface ProductModel {
+  /**
+   * El color de las piedras del modelo: uno, o dos que se alternan. No es un
+   * color de la interfaz, es el del brazalete, como el de su foto.
+   */
+  gems: readonly GemColor[];
+  /**
+   * La imagen fija del modelo: cuadrada, sin fondo, con el brazalete en la
+   * pose en que arranca el giro. Es lo que se ve mientras el modelo llega, y
+   * sale del propio modelo con `node scripts/build-model-posters.mjs`.
+   */
+  poster: string;
+}
+
 /** Cuántos brazaletes se llevan de una vez: uno, o un pack con descuento. */
 export interface ProductPack {
   id: string;
@@ -95,6 +117,13 @@ export interface Product {
   images: readonly ProductImage[];
   /** Un recorte cerrado sobre el brazalete: tarjeta, burbuja y miniatura. */
   cardImage: string;
+  /**
+   * El modelo 3D que gira en la portada y en la ficha, delante de la foto, y
+   * en la tarjeta del catálogo y la miniatura del pedido. Es un dibujo del
+   * brazalete, no una foto, y la tienda lo llama «Modelo 3D». Sin él, en todos
+   * esos sitios va la foto.
+   */
+  model?: ProductModel;
   /**
    * El brazalete en movimiento, si ese color ya tiene clip. Es una animación
    * hecha a partir de su foto (no una grabación), y la ficha lo dice.
@@ -214,6 +243,10 @@ export const HIGHLIGHTS: readonly ProductHighlight[] = [
   },
 ];
 
+/** El rojo y el verde de las piedras: los comparten el Rubí, el Esmeralda y el Navidad. */
+const RUBY: GemColor = [0.72, 0.01, 0.03];
+const EMERALD: GemColor = [0.01, 0.42, 0.15];
+
 /** Lo que cambia de un color a otro; lo demás es igual en todas. */
 function bracelet(color: {
   slug: string;
@@ -226,6 +259,8 @@ function bracelet(color: {
   styling: string;
   alt: string;
   occasions: readonly string[];
+  /** El color de sus piedras en el modelo 3D: uno, o dos que se alternan. */
+  gems: readonly GemColor[];
   /** Si ya tiene clip en `public/videos/<slug>.mp4` con su `-poster.webp`. */
   hasVideo?: boolean;
 }): Product {
@@ -245,6 +280,7 @@ function bracelet(color: {
     highlights: HIGHLIGHTS,
     images: [{ src: `products/${color.slug}-1.webp`, alt: color.alt }],
     cardImage: `products/${color.slug}-card.webp`,
+    model: { gems: color.gems, poster: `products/${color.slug}-model.webp` },
     ...(color.hasVideo
       ? {
           video: {
@@ -282,6 +318,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con blanco, con denim o con ese vestido negro: el azul hace el resto. Por sí solo ya se ve elegante; junto a un reloj dorado, impecable.',
     alt: 'Brazalete dorado de enredadera con cristales azul zafiro, puesto en la muñeca',
     occasions: ['Noche especial', 'Aniversario', 'Para ti'],
+    gems: [[0.03, 0.1, 0.62]],
     hasVideo: true,
   }),
   bracelet({
@@ -296,6 +333,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con labios rojos y ropa neutra es puro carácter. Con negro, de noche, no hay quien no lo vea.',
     alt: 'Brazalete dorado de enredadera con cristales rojo rubí, puesto en la muñeca',
     occasions: ['San Valentín', 'Aniversario', 'Para enamorar'],
+    gems: [RUBY],
   }),
   bracelet({
     slug: 'brazalete-esmeralda',
@@ -309,6 +347,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con tonos tierra, beige o blanco se ve carísimo. Combínalo con aretes dorados sencillos y deja que hable solo.',
     alt: 'Brazalete dorado de enredadera con cristales verde esmeralda, puesto en la muñeca',
     occasions: ['Cumpleaños', 'Graduación', 'Día de las Madres'],
+    gems: [EMERALD],
   }),
   bracelet({
     slug: 'brazalete-rosa',
@@ -322,6 +361,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con colores pastel, con blanco o con jeans y una camiseta. Es el más fácil de llevar a diario.',
     alt: 'Brazalete dorado de enredadera con cristales rosados, puesto en la muñeca',
     occasions: ['Cumpleaños', 'Quince años', 'Amistad'],
+    gems: [[1, 0.42, 0.6]],
   }),
   bracelet({
     slug: 'brazalete-cristal',
@@ -335,6 +375,7 @@ export const PRODUCTS: readonly Product[] = [
       'No hay con qué no combine. Si vas a llevar dos, este es el que acompaña a cualquier otro color.',
     alt: 'Brazalete dorado de enredadera con cristales transparentes, puesto en la muñeca',
     occasions: ['Boda', 'Graduación', 'Todos los días'],
+    gems: [[0.97, 0.98, 1]],
   }),
   bracelet({
     slug: 'brazalete-navidad',
@@ -348,6 +389,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con rojo, con verde, con blanco o con dorado: está hecho para las fotos de diciembre.',
     alt: 'Brazalete dorado de enredadera con cristales rojos y verdes, puesto en la muñeca',
     occasions: ['Navidad', 'Angelito', 'Cena de fin de año'],
+    gems: [RUBY, EMERALD],
     hasVideo: true,
   }),
 ];

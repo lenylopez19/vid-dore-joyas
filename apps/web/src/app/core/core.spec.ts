@@ -31,7 +31,7 @@ import {
 } from './reviews';
 import { categorySeo, homeSeo, productSeo } from './seo';
 import { SHOP } from './shop';
-import { CLOSING, MANIFESTO, MOMENTS, MOTION, SEALS, VERSUS } from './story';
+import { CLOSING, MANIFESTO, MODEL, MOMENTS, MOTION, SEALS, VERSUS } from './story';
 import { orderMessage, toOrderItem, whatsappLink } from './whatsapp';
 
 const [first] = PRODUCTS;
@@ -51,6 +51,20 @@ describe('Catálogo', () => {
       if (!product.video) continue;
       expect(product.video.src).toBe(`videos/${product.slug}.mp4`);
       expect(product.video.poster).toBe(`videos/${product.slug}-poster.webp`);
+    }
+  });
+
+  it('el modelo 3D de un color lleva sus piedras: uno o dos colores, de 0 a 1', () => {
+    for (const product of PRODUCTS) {
+      if (!product.model) continue;
+      const { gems, poster } = product.model;
+      // La imagen fija desde la que arranca el giro.
+      expect(poster).toBe(`products/${product.slug}-model.webp`);
+      expect(gems.length === 1 || gems.length === 2).toBe(true);
+      for (const gem of gems) {
+        expect(gem.length).toBe(3);
+        expect(gem.every((channel) => channel >= 0 && channel <= 1)).toBe(true);
+      }
     }
   });
 
@@ -287,6 +301,12 @@ describe('Lo que se dice del brazalete', () => {
   it('el clip se presenta como lo que es: una animación, no una grabación', () => {
     expect(MOTION.note).toMatch(/animación/i);
     expect(`${MOTION.heading} ${MOTION.text} ${MOTION.note}`).not.toMatch(/video real|sin filtros|grabad/i);
+  });
+
+  it('el modelo 3D se llama por su nombre, y la foto es la foto', () => {
+    expect(MODEL.model).toMatch(/modelo 3d/i);
+    expect(MODEL.model).not.toMatch(/foto|video/i);
+    expect(MODEL.photo).toMatch(/foto/i);
   });
 
   it('no inventa cifras, urgencias ni garantías', () => {

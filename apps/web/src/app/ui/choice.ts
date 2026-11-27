@@ -1,4 +1,12 @@
-import { booleanAttribute, Component, Directive, ElementRef, inject, input } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { Icon } from './icon';
 
 const SELECTED = 'bg-neutral text-neutral-content';
@@ -104,6 +112,47 @@ export class FrostedOption {
   readonly selected = input(false, { transform: booleanAttribute });
   protected readonly selectedClass = 'frosted-primary text-base-content';
   protected readonly unselectedClass = 'frosted text-base-content';
+}
+
+/** Una de las opciones de `ui-switch`. */
+export interface SwitchOption {
+  id: string;
+  label: string;
+}
+
+/**
+ * Dos o tres opciones en una sola pastilla de cristal, sobre la foto: siempre
+ * hay una elegida, en negro. En la portada cambia entre el modelo 3D del
+ * brazalete y su foto.
+ * Uso: <ui-switch label="Cómo verlo" [options]="views" [selected]="'model'" (pick)="…" />
+ */
+@Component({
+  selector: 'ui-switch',
+  template: `
+    @for (option of options(); track option.id) {
+      <button
+        type="button"
+        class="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-[15px] font-medium whitespace-nowrap transition-colors duration-200"
+        [class]="option.id === selected() ? 'bg-neutral text-neutral-content' : 'text-base-content'"
+        [attr.aria-pressed]="option.id === selected()"
+        (click)="pick.emit(option.id)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  `,
+  host: {
+    class: 'frosted inline-flex rounded-full p-0.5',
+    role: 'group',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class Switch {
+  /** Qué se elige, para quien no lo ve. */
+  readonly label = input.required<string>();
+  readonly options = input.required<readonly SwitchOption[]>();
+  readonly selected = input.required<string>();
+  readonly pick = output<string>();
 }
 
 /** Etiqueta informativa, no interactiva ("Cumpleaños"). */

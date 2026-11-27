@@ -5,7 +5,8 @@
 //    paleta de Tailwind (bg-red-500, text-white), ni valores hex, ni estilos
 //    en línea de color.
 // 3. Las fotos van siempre en <ui-photo>: el único <img> es el suyo.
-// 4. Cada foto de public/products/ tiene sus tamaños (scripts/build-images.py).
+// 4. Cada foto de public/products/ tiene sus tamaños (scripts/build-images.py),
+//    y cada color con modelo 3D, su imagen fija (scripts/build-model-posters.mjs).
 // 5. No existe tailwind.config.js (Tailwind CSS 4 se configura en CSS).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -103,6 +104,22 @@ if (existsSync(products)) {
     for (const name of expected) {
       if (!files.has(name)) {
         problems.push(`public/products/${name}  falta: corre python scripts/build-images.py`);
+      }
+    }
+  }
+}
+
+// El modelo 3D arranca desde su imagen fija: sin ella, la tarjeta del
+// catálogo y la miniatura del pedido salen vacías mientras el modelo llega.
+const catalog = join(src, 'app/core/catalog/catalog.ts');
+if (existsSync(catalog) && existsSync(products)) {
+  const source = readFileSync(catalog, 'utf8');
+  if (source.includes('-model.webp')) {
+    for (const [, slug] of source.matchAll(/slug:\s*'([^']+)'/g)) {
+      if (!existsSync(join(products, `${slug}-model.webp`))) {
+        problems.push(
+          `public/products/${slug}-model.webp  falta: corre node scripts/build-model-posters.mjs`,
+        );
       }
     }
   }
