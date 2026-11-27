@@ -85,3 +85,30 @@ Si se generan o se toman fotos nuevas, que sigan el estilo de las actuales:
 realistas, el brazalete puesto en la muñeca sin que se vea el rostro, luz suave,
 fondo claro y desenfocado, manga blanca. Ganan mucho si dejan aire arriba y
 abajo del brazalete.
+
+## La imagen fija del modelo 3D
+
+El modelo 3D de cada brazalete arranca desde una imagen suya
+(`apps/web/public/products/<slug>-model.webp`, 896 × 896, sin fondo): es lo
+que se ve mientras el modelo llega, en la portada, la ficha, la tarjeta del
+catálogo y la miniatura del pedido. Tiene que ser idéntica al primer cuadro
+del modelo, así que no se dibuja aparte: la pinta el propio código del modelo
+en un Chrome sin ventana.
+
+```bash
+node apps/web/scripts/build-model-posters.mjs
+```
+
+```bash
+python apps/web/scripts/build-images.py
+```
+
+El primero deja la imagen de cada color; el segundo, sus cuatro anchos en
+AVIF y WebP. Hay que repetirlos cada vez que cambie algo de `ui/model/` (la
+forma, la luz, la cámara, la pose inicial) o el color de las piedras de un
+brazalete (`gems`), y al agregar un color. Si la imagen queda vieja, al
+cargar el modelo se nota un salto.
+
+Si Chrome está en otro sitio, dile dónde con `CHROME=/ruta/al/chrome`. Sin
+Chrome, el script imprime una dirección: ábrela en cualquier navegador y la
+página hace el trabajo sola.

@@ -38,19 +38,25 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
   src/app/ui/               Kit de interfaz. Único lugar con clases de daisyUI.
     photo.ts                Único sitio con <img>: elige ancho y formato.
     clip.ts                 El clip del brazalete en movimiento (ui-clip).
+    model.ts                El brazalete en 3D, girando (ui-model).
+    model/                  Lo que lo pinta, sin librerías: la forma
+                            (enredadera.ts), la luz y los materiales
+                            (shaders.ts) y el motor, uno para toda la
+                            pantalla (renderer.ts). Se baja aparte, al verse.
     stars.ts                La nota en estrellas (ui-stars).
     badge.ts                Los distintivos del producto: «Más pedido» y el pack.
     footer.ts               El pie, con los enlaces a las secciones.
   src/app/pages/            home (portada), category (sección) y product.
   src/app.routes.server.ts  Qué rutas se guardan ya pintadas al compilar.
   src/styles/themes.css     Único archivo con colores.
-  public/products/          Fotos de los productos: la original y sus tamaños.
+  public/products/          Fotos de los productos y la imagen fija de su
+                            modelo 3D: la original y sus tamaños.
   public/videos/            El clip de cada color que lo tiene, y su portada.
   public/fonts/             La letra ya recortada (build-font.py).
   scripts/                  check-style-rules.mjs, compose-photos.py,
-                            build-images.py, build-font.py, build-sitemap.mjs
-                            y build-llms.mjs (los dos últimos corren solos con
-                            `pnpm build`).
+                            build-model-posters.mjs, build-images.py,
+                            build-font.py, build-sitemap.mjs y build-llms.mjs
+                            (los dos últimos corren solos con `pnpm build`).
 image-sources/              Fotos originales, una por brazalete.
 ```
 
@@ -85,6 +91,10 @@ revisa las plantillas.
 | Cambiar el texto del pedido que llega por WhatsApp | `orderMessage` en `core/whatsapp.ts` |
 | Cambiar o agregar una pregunta frecuente | `FAQ` en `core/faq.ts` |
 | Publicar una opinión de un cliente | `REVIEWS` en `core/reviews.ts` |
+| Cambiar el color de las piedras del modelo 3D | `gems` en su `bracelet(...)` (`core/catalog/catalog.ts`): rojo, verde y azul, de 0 a 1. Después, rehacer su imagen fija |
+| Cambiar la forma del modelo 3D (piedras, tallo, broche) | `ui/model/enredadera.ts`. Después, rehacer las imágenes fijas |
+| Cambiar el oro, la luz, el giro o los destellos del modelo 3D | `ui/model/shaders.ts` (materiales y luz) y `ui/model/renderer.ts` (cámara, pose, giro, destellos). Después, rehacer las imágenes fijas |
+| Rehacer la imagen fija del modelo 3D | `node scripts/build-model-posters.mjs` y `python scripts/build-images.py` (`FOTOS.md`) |
 | Cambiar o agregar fotos | `FOTOS.md`: original en `image-sources/`, su entrada en `scripts/compose-photos.py`, y `python scripts/compose-photos.py` y `python scripts/build-images.py` |
 | Cambiar colores | `src/styles/themes.css` |
 | Usar un icono nuevo | Agrégalo al mapa de `ui/icon.ts` |
@@ -115,6 +125,7 @@ Las cinco primeras se comprueban solas con `pnpm test`
 - **Fotos en `<ui-photo>`.** El único `<img>` del proyecto es el suyo.
 - **Fotos completas.** Cada foto de `public/products/` tiene sus cuatro anchos
   y, la `-card`, su cuadrada para compartir: `python scripts/build-images.py`.
+  Cada color con modelo 3D tiene su imagen fija (`<slug>-model.webp`).
   Las dos fotos de cada brazalete salen de su original con
   `python scripts/compose-photos.py`.
 - **Datos fuera de las páginas.** Los productos y los datos de la tienda solo
@@ -274,11 +285,12 @@ Las cinco primeras se comprueban solas con `pnpm test`
   una original en `image-sources/` y de ella salen dos fotos verticales 3:4
   (896 × 1200) con `python scripts/compose-photos.py`:
   1. `<slug>-1`: la foto a todo el ancho, con el brazalete un poco por encima
-     del centro y la parte de abajo fundida a blanco. Es la de la portada y
-     la ficha, y el blanco de abajo es donde se apoya el widget de pedido:
+     del centro y la parte de abajo fundida a blanco. Es la segunda imagen
+     de la portada y la ficha, detrás del modelo 3D, y el blanco de abajo es donde se apoya el widget de pedido:
      el brazalete nunca queda tapado por las pastillas.
   2. `<slug>-card` (`cardImage`): un recorte cerrado sobre el brazalete, para
-     la tarjeta del catálogo, las burbujas de color y la miniatura del pedido.
+     las burbujas de color y lo que se comparte; y para la tarjeta del
+     catálogo y la miniatura del pedido si el producto no trae modelo 3D.
   `decorImage` es opcional y hoy ningún producto lo trae. `--theme-stage-*`
   es el tono que queda detrás de las fotos en pantallas anchas. El
   procedimiento completo está en `FOTOS.md`.
@@ -295,6 +307,53 @@ Las cinco primeras se comprueban solas con `pnpm test`
   brazalete cambia de forma o de piedras no se publica. Los originales, los
   cuadros iniciales y los videos para redes están en `marca/video/` (los clips
   y los finales no se suben al repositorio: pesan mucho).
+- **Modelo 3D.** El brazalete en tres dimensiones, girando y destellando
+  (`ui-model`, `ui/model.ts`), es la primera imagen del brazalete en toda la
+  tienda: en cada destacado de la portada y en la ficha (con la foto de
+  segunda, a un toque en el interruptor «Modelo 3D / Foto», `ui-switch`; sus
+  opciones son `MODEL_VIEWS`, en `core/story.ts`), en la tarjeta del catálogo
+  y en la miniatura del widget de pedido. Las burbujas de «Elige tu color» y
+  lo que se comparte o ve Google siguen siendo fotos.
+  - Es un modelo dibujado con números a partir de las fotos
+    (`ui/model/enredadera.ts`), no una foto ni una grabación, y la tienda lo
+    llama por su nombre (`MODEL` en `core/story.ts`): «Modelo 3D», nunca
+    «foto» ni «video». Es la única ilustración del brazalete que se admite.
+  - Tiene que parecerse al brazalete: ovaladas en engaste de cuatro uñas,
+    tallo ondulado con dos hojas por tramo y broche de caja. La ficha del
+    fabricante no trae medidas ni cuántas piedras lleva; las del modelo salen
+    de las fotos. Si el brazalete real es distinto, se corrige el modelo.
+  - De un color a otro cambia `gems` en su `bracelet(...)`: uno o dos colores.
+    Son los colores de las piedras, como los de su foto, no de la interfaz:
+    por eso viven en el catálogo y no en `themes.css`. Igual el oro y la luz
+    de `ui/model/shaders.ts`.
+  - **Imagen fija.** Lo primero que se ve de cada modelo es su imagen
+    (`model.poster`, `public/products/<slug>-model.webp`: cuadrada, sin
+    fondo), que llega con la página; la del primer destacado y la de la ficha
+    son la `priority`. Es el mismo modelo en la pose en que arranca el giro
+    (`START`), así que cuando el modelo ya está pintado ocupa su sitio sin que
+    se note: solo empieza a moverse. La pinta el propio código del modelo, con
+    `node scripts/build-model-posters.mjs` (necesita Chrome) y después
+    `python scripts/build-images.py`. **Hay que rehacerla cada vez que cambie
+    la forma, la luz, la cámara, la pose o el color de las piedras**: si no,
+    se nota el salto. `pnpm test` avisa si a un color le falta, no si quedó
+    vieja.
+  - No pesa en la carga. Va sin librerías (WebGL 2 a mano) y el código que
+    pinta es un trozo aparte de unos 6 kB que se pide cuando un modelo entra
+    en pantalla. Con «reducir movimiento», o si el navegador no puede con él,
+    se queda la imagen fija y no se pide nada.
+  - Un solo motor para toda la pantalla (`braceletStudio`, en
+    `ui/model/renderer.ts`): el navegador da pocos lienzos 3D a la vez y en
+    la portada hay más de una docena de modelos. El motor pinta en un lienzo
+    escondido y copia el resultado al lienzo normal de cada `ui-model`. Nada
+    de un lienzo WebGL por modelo.
+  - `ui-model` es siempre un cuadrado, con el aro a un 40 % del alto y la
+    sombra debajo; el tamaño y el sitio se los pone quien lo usa.
+  - Solo gira mientras se ve y mientras es lo elegido (`paused`). En la ficha
+    hay un solo modelo grande: al pasar de un color a otro cambia de piedras,
+    no se vuelve a crear; y si se eligió la foto, se sigue viendo la foto en
+    el color siguiente.
+  - Los destellos no son al azar: saltan cuando la mesa de una piedra devuelve
+    un foco a quien mira (`FLASHES` en `ui/model/renderer.ts`).
 - **Bordes del navegador en blanco.** En el iPhone, Safari pinta la franja de
   arriba y la de abajo con el fondo de la página. Las fotos llegan hasta el
   borde y no tienen un fondo liso que igualar, así que ninguna pantalla cambia
