@@ -30,7 +30,6 @@ import {
   InView,
   ProductPicker,
   Tag,
-  TopColor,
   Versus,
 } from '../../ui';
 
@@ -57,7 +56,6 @@ import {
     InView,
     ProductPicker,
     Tag,
-    TopColor,
     Versus,
   ],
   template: `
@@ -68,7 +66,6 @@ import {
         <!-- Escenario: la foto a pantalla casi completa y todo lo demas en
              cristal encima, como el destacado de la portada. -->
         <section
-          uiTopColor="stage-mid"
           class="relative isolate overflow-hidden bg-stage-mid lg:sticky lg:top-8 lg:h-[min(50rem,calc(100svh-4rem))] lg:rounded-4xl"
           aria-label="Fotos"
         >

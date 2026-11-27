@@ -280,6 +280,12 @@ Las cinco primeras se comprueban solas con `pnpm test`
   `decorImage` es opcional y hoy ningún producto lo trae. `--theme-stage-*`
   es el tono que queda detrás de las fotos en pantallas anchas. El
   procedimiento completo está en `FOTOS.md`.
+- **Bordes del navegador en blanco.** En el iPhone, Safari pinta la franja de
+  arriba y la de abajo con el fondo de la página. Las fotos llegan hasta el
+  borde y no tienen un fondo liso que igualar, así que ninguna pantalla cambia
+  ese color: se queda en el blanco del tema. No se usa `uiTopColor` (sigue en
+  `ui/chrome.ts` por si un día hay un escenario de color liso, como en
+  flower-shop): con el tono del escenario salían dos franjas marrones.
 - **Commits** pequeños, uno por paso.
 
 ## Versiones

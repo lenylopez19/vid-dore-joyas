@@ -37,7 +37,6 @@ import {
   Seal,
   SiteFooter,
   Slide,
-  TopColor,
   Versus,
   type IconName,
 } from '../../ui';
@@ -77,7 +76,6 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
     Seal,
     SiteFooter,
     Slide,
-    TopColor,
     Versus,
   ],
   template: `
@@ -86,9 +84,11 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
            brazaletes, pero el buscador y el lector de pantalla lo necesitan. -->
       <h1 class="sr-only">{{ shop.name }} · {{ shop.tagline }}</h1>
 
-      <!-- Escenario: el brazalete destacada, a pantalla casi completa. -->
+      <!-- Escenario: el brazalete destacado, a pantalla casi completa. -->
+      <!-- Sin uiTopColor: aquí la foto llega hasta arriba y no tiene un
+           fondo liso que igualar, así que los bordes del navegador se quedan
+           en el blanco de la página. -->
       <section
-        uiTopColor="stage-from"
         class="relative isolate overflow-hidden bg-linear-to-b from-stage-from via-stage-mid to-base-100"
         aria-label="Destacados"
       >
