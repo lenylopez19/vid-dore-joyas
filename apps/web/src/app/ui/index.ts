@@ -6,6 +6,7 @@ export { Button, IconButton, type ButtonVariant } from './button';
 export { Carousel, Dots, Slide } from './carousel';
 export { TopColor, type TopColorToken } from './chrome';
 export { Chip, FrostedOption, OptionCard, Tag } from './choice';
+export { Clip } from './clip';
 export { Disclosure, Highlight, Notice, Seal, Spec, Toast, Versus } from './content';
 export { SiteFooter } from './footer';
 export { DopPipe } from './dop.pipe';

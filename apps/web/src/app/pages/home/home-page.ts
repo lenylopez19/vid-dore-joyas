@@ -19,12 +19,13 @@ import { formatDop } from '../../core/money';
 import { productRating } from '../../core/reviews';
 import { homeSeo, Seo } from '../../core/seo';
 import { DELIVERY_ZONES, SHOP } from '../../core/shop';
-import { CLOSING, MANIFESTO, MOMENTS, SEALS, VERSUS } from '../../core/story';
+import { CLOSING, MANIFESTO, MOMENTS, MOTION, SEALS, VERSUS } from '../../core/story';
 import { contactLink, orderMessage, toOrderItem, whatsappLink } from '../../core/whatsapp';
 import {
   Button,
   Carousel,
   Chip,
+  Clip,
   DopPipe,
   Dots,
   Highlight,
@@ -64,6 +65,7 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
     Button,
     Carousel,
     Chip,
+    Clip,
     DopPipe,
     Dots,
     Highlight,
@@ -264,6 +266,37 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
         </ul>
       </section>
 
+      <!-- El brazalete en movimiento: el clip del primer color que lo tenga,
+           con enlace a su ficha. Sale de core/catalog y core/story. -->
+      @if (moving; as product) {
+        <section class="mx-auto max-w-6xl px-5 pt-12" aria-labelledby="motion-heading">
+          <!-- En el teléfono: título, clip y botón, uno debajo del otro. Desde
+               sm, el clip a la izquierda y el texto con su botón al lado. -->
+          <div class="grid gap-5 sm:grid-cols-[16rem_1fr] sm:items-center sm:gap-x-10">
+            <div class="sm:col-start-2 sm:row-start-1 sm:self-end">
+              <h2
+                id="motion-heading"
+                class="text-[26px] leading-tight font-medium text-balance sm:text-3xl"
+              >
+                {{ motion.heading }}
+              </h2>
+              <p class="mt-3 max-w-md text-[17px] leading-relaxed text-muted">{{ motion.text }}</p>
+            </div>
+            <div class="mx-auto w-full max-w-xs sm:col-start-1 sm:row-span-2 sm:row-start-1">
+              <ui-clip
+                [src]="product.video!.src"
+                [poster]="product.video!.poster"
+                [label]="product.name + ' en movimiento'"
+              />
+              <p class="mt-2 text-center text-[13px] text-muted">{{ motion.note }}</p>
+            </div>
+            <div class="sm:col-start-2 sm:row-start-2 sm:self-start">
+              <a uiButton [routerLink]="['/producto', product.slug]">Ver el {{ product.name }}</a>
+            </div>
+          </div>
+        </section>
+      }
+
       <!-- Por qué este brazalete: lo que se siente, con el dato que lo sostiene.
            Son los mismos motivos de la ficha (core/catalog). -->
       <section class="mx-auto max-w-6xl px-5 pt-12" aria-labelledby="why-heading">
@@ -428,6 +461,9 @@ export class HomePage {
   protected readonly highlights = HIGHLIGHTS;
   protected readonly versus = VERSUS;
   protected readonly moments = MOMENTS;
+  protected readonly motion = MOTION;
+  /** El primer color que ya tiene clip; sin ninguno, la sección no sale. */
+  protected readonly moving = PRODUCTS.find((product) => product.video) ?? null;
   protected readonly closing = CLOSING;
   protected readonly zones = DELIVERY_ZONES;
   protected readonly faq = FAQ;

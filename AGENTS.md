@@ -37,6 +37,7 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
     whatsapp.ts             Texto del pedido y enlace wa.me.
   src/app/ui/               Kit de interfaz. Único lugar con clases de daisyUI.
     photo.ts                Único sitio con <img>: elige ancho y formato.
+    clip.ts                 El clip del brazalete en movimiento (ui-clip).
     stars.ts                La nota en estrellas (ui-stars).
     badge.ts                Los distintivos del producto: «Más pedido» y el pack.
     footer.ts               El pie, con los enlaces a las secciones.
@@ -44,6 +45,7 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
   src/app.routes.server.ts  Qué rutas se guardan ya pintadas al compilar.
   src/styles/themes.css     Único archivo con colores.
   public/products/          Fotos de los productos: la original y sus tamaños.
+  public/videos/            El clip de cada color que lo tiene, y su portada.
   public/fonts/             La letra ya recortada (build-font.py).
   scripts/                  check-style-rules.mjs, compose-photos.py,
                             build-images.py, build-font.py, build-sitemap.mjs
@@ -280,6 +282,19 @@ Las cinco primeras se comprueban solas con `pnpm test`
   `decorImage` es opcional y hoy ningún producto lo trae. `--theme-stage-*`
   es el tono que queda detrás de las fotos en pantallas anchas. El
   procedimiento completo está en `FOTOS.md`.
+- **Clips.** Un color puede llevar un clip corto en movimiento (`video` en el
+  producto; se activa con `hasVideo: true` en su `bracelet(...)`). El archivo
+  va en `public/videos/<slug>.mp4` (vertical 9:16, unos 8 s, sin texto) con
+  su portada `<slug>-poster.webp`. Se pinta con `ui-clip` (`ui/clip.ts`): no
+  se baja con la página, arranca en silencio al verse y se pausa al salir;
+  con «reducir movimiento» o ahorro de datos no arranca solo. Sale en la
+  ficha de ese color y, el primero que haya, en la portada. Los clips son
+  animaciones generadas a partir de la foto del producto, no grabaciones, y
+  la tienda lo dice junto al video (`MOTION.note` en `core/story.ts`): no se
+  quita esa línea ni se presentan como video real. Un clip donde el
+  brazalete cambia de forma o de piedras no se publica. Los originales, los
+  cuadros iniciales y los videos para redes están en `marca/video/` (los clips
+  y los finales no se suben al repositorio: pesan mucho).
 - **Bordes del navegador en blanco.** En el iPhone, Safari pinta la franja de
   arriba y la de abajo con el fondo de la página. Las fotos llegan hasta el
   borde y no tienen un fondo liso que igualar, así que ninguna pantalla cambia

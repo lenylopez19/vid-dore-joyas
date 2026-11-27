@@ -61,6 +61,24 @@ brazalete entera tiene que verse **por encima** del widget de pedido, sin que
 las pastillas la tapen. Si queda debajo, sube `center` (segundo número más
 alto) o baja `BRACELET_AT` en el script.
 
+## El clip en movimiento
+
+Un color puede llevar un clip corto (vertical 9:16, unos 8 segundos, sin
+texto ni sonido) que se ve en su ficha y, el primero que haya, en la portada.
+
+1. El primer cuadro sale de la original: `marca/video/cuadros/<slug>.jpg`
+   (1080 × 1920). De ahí se genera el clip de imagen a video; los generados
+   hasta ahora están en `marca/video/clips/`.
+2. Antes de usarlo, míralo entero: si el brazalete cambia de forma, le
+   aparecen o le faltan piedras, o la mano se deforma, ese clip no sirve.
+3. Copia el clip a `apps/web/public/videos/<slug>.mp4` y su portada (el
+   primer cuadro, a 720 × 1280) a `apps/web/public/videos/<slug>-poster.webp`.
+4. Pon `hasVideo: true` en ese color (`core/catalog/catalog.ts`).
+
+Es una animación hecha a partir de la foto, no una grabación, y la tienda lo
+dice junto al video. Cuando haya un video real del brazalete, va en el mismo
+sitio y se quita esa nota (`MOTION.note` en `core/story.ts`).
+
 ## Fotos nuevas
 
 Si se generan o se toman fotos nuevas, que sigan el estilo de las actuales:

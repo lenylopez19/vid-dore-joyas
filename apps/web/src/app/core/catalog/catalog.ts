@@ -15,6 +15,13 @@ export interface ProductImage {
   alt: string;
 }
 
+/** Un clip corto del brazalete en movimiento: vertical 9:16, sin sonido. */
+export interface ProductVideo {
+  src: string;
+  /** La foto que se ve mientras el video no ha empezado. */
+  poster: string;
+}
+
 /** Cuántos brazaletes se llevan de una vez: uno, o un pack con descuento. */
 export interface ProductPack {
   id: string;
@@ -88,6 +95,11 @@ export interface Product {
   images: readonly ProductImage[];
   /** Un recorte cerrado sobre el brazalete: tarjeta, burbuja y miniatura. */
   cardImage: string;
+  /**
+   * El brazalete en movimiento, si ese color ya tiene clip. Es una animación
+   * hecha a partir de su foto (no una grabación), y la ficha lo dice.
+   */
+  video?: ProductVideo;
   /**
    * Adorno de la ficha: una imagen suelta y recortada sobre nada, que se apoya
    * encima de la página al lado de las listas. Es decoración: no se lee ni se
@@ -214,6 +226,8 @@ function bracelet(color: {
   styling: string;
   alt: string;
   occasions: readonly string[];
+  /** Si ya tiene clip en `public/videos/<slug>.mp4` con su `-poster.webp`. */
+  hasVideo?: boolean;
 }): Product {
   return {
     slug: color.slug,
@@ -231,6 +245,14 @@ function bracelet(color: {
     highlights: HIGHLIGHTS,
     images: [{ src: `products/${color.slug}-1.webp`, alt: color.alt }],
     cardImage: `products/${color.slug}-card.webp`,
+    ...(color.hasVideo
+      ? {
+          video: {
+            src: `videos/${color.slug}.mp4`,
+            poster: `videos/${color.slug}-poster.webp`,
+          },
+        }
+      : {}),
     packs: PACKS,
     defaultPackId: 'uno',
     details: [
@@ -260,6 +282,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con blanco, con denim o con ese vestido negro: el azul hace el resto. Por sí solo ya se ve elegante; junto a un reloj dorado, impecable.',
     alt: 'Brazalete dorado de enredadera con cristales azul zafiro, puesto en la muñeca',
     occasions: ['Noche especial', 'Aniversario', 'Para ti'],
+    hasVideo: true,
   }),
   bracelet({
     slug: 'brazalete-rubi',
@@ -325,6 +348,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con rojo, con verde, con blanco o con dorado: está hecho para las fotos de diciembre.',
     alt: 'Brazalete dorado de enredadera con cristales rojos y verdes, puesto en la muñeca',
     occasions: ['Navidad', 'Angelito', 'Cena de fin de año'],
+    hasVideo: true,
   }),
 ];
 

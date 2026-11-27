@@ -107,6 +107,17 @@ export const MOMENTS: readonly Moment[] = [
   },
 ];
 
+/**
+ * El clip del brazalete en movimiento. Es una animación generada a partir de
+ * la foto del producto, no una grabación: `note` lo dice junto al video, para
+ * que nadie lo tome por lo que no es.
+ */
+export const MOTION = {
+  heading: 'Míralo en movimiento',
+  text: 'Un giro de muñeca y cada cristal atrapa la luz. Así se ve cuando te mueves.',
+  note: 'Animación hecha a partir de la foto del brazalete.',
+} as const;
+
 /** La última palabra antes del pie: ya solo falta elegir. */
 export const CLOSING = {
   heading: 'Tu color te está esperando',

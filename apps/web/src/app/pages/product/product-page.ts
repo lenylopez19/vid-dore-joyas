@@ -8,13 +8,14 @@ import { formatDop } from '../../core/money';
 import { productRating, productReviews, reviewDate, type Review } from '../../core/reviews';
 import { productSeo, Seo } from '../../core/seo';
 import { DELIVERY_ZONES, SHOP } from '../../core/shop';
-import { SEALS, VERSUS } from '../../core/story';
+import { MOTION, SEALS, VERSUS } from '../../core/story';
 import { orderMessage, toOrderItem, whatsappLink } from '../../core/whatsapp';
 import {
   ActionBar,
   Button,
   Carousel,
   Chip,
+  Clip,
   Disclosure,
   Dots,
   Highlight,
@@ -41,6 +42,7 @@ import {
     Button,
     Carousel,
     Chip,
+    Clip,
     Disclosure,
     Dots,
     Highlight,
@@ -216,6 +218,21 @@ import {
             <h2 id="styling-heading" class="text-xl font-medium">Cómo llevarlo</h2>
             <p class="mt-3 text-[17px] leading-relaxed">{{ view.product.styling }}</p>
           </section>
+
+          <!-- El brazalete en movimiento, si este color ya tiene clip. -->
+          @if (view.product.video; as video) {
+            <section class="mt-10" aria-labelledby="motion-heading">
+              <h2 id="motion-heading" class="text-xl font-medium">{{ motion.heading }}</h2>
+              <p class="mt-2 text-[15px] leading-relaxed text-muted">{{ motion.text }}</p>
+              <ui-clip
+                class="mx-auto mt-4 w-full max-w-xs"
+                [src]="video.src"
+                [poster]="video.poster"
+                [label]="view.product.name + ' en movimiento'"
+              />
+              <p class="mt-2 text-center text-[13px] text-muted">{{ motion.note }}</p>
+            </section>
+          }
 
           <!-- «Detalles» e «Ideal para» son listas cortas y les sobra sitio al
                lado: ahí se apoya el adorno, si el producto lo trae. En el
@@ -427,6 +444,7 @@ export class ProductPage {
   protected readonly zones = DELIVERY_ZONES;
   protected readonly seals = SEALS;
   protected readonly versus = VERSUS;
+  protected readonly motion = MOTION;
 
   private readonly product = computed(() => findProduct(this.slug()));
   /** Al cambiar de producto vuelve su pack por defecto. */

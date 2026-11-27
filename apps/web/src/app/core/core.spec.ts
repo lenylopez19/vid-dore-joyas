@@ -31,7 +31,7 @@ import {
 } from './reviews';
 import { categorySeo, homeSeo, productSeo } from './seo';
 import { SHOP } from './shop';
-import { CLOSING, MANIFESTO, MOMENTS, SEALS, VERSUS } from './story';
+import { CLOSING, MANIFESTO, MOMENTS, MOTION, SEALS, VERSUS } from './story';
 import { orderMessage, toOrderItem, whatsappLink } from './whatsapp';
 
 const [first] = PRODUCTS;
@@ -43,6 +43,14 @@ describe('Catálogo', () => {
       expect(product.images.length).toBeGreaterThan(0);
       expect(findPack(product, product.defaultPackId)).toBeDefined();
       expect(product.packs.every((pack) => pack.price > 0)).toBe(true);
+    }
+  });
+
+  it('el clip de un color lleva su video y su foto de portada', () => {
+    for (const product of PRODUCTS) {
+      if (!product.video) continue;
+      expect(product.video.src).toBe(`videos/${product.slug}.mp4`);
+      expect(product.video.poster).toBe(`videos/${product.slug}-poster.webp`);
     }
   });
 
@@ -248,6 +256,9 @@ describe('Lo que se dice del brazalete', () => {
     VERSUS.intro,
     CLOSING.heading,
     CLOSING.text,
+    MOTION.heading,
+    MOTION.text,
+    MOTION.note,
     ...SEALS.flatMap((seal) => [seal.title, seal.text]),
     ...VERSUS.rows.flatMap((row) => [row.topic, row.theirs, row.ours]),
     ...MOMENTS.flatMap((moment) => [moment.title, moment.text]),
@@ -271,6 +282,11 @@ describe('Lo que se dice del brazalete', () => {
     expect(said).toContain('acero inoxidable');
     expect(said).toContain('oro 18K');
     expect(said).toContain('No es oro macizo');
+  });
+
+  it('el clip se presenta como lo que es: una animación, no una grabación', () => {
+    expect(MOTION.note).toMatch(/animación/i);
+    expect(`${MOTION.heading} ${MOTION.text} ${MOTION.note}`).not.toMatch(/video real|sin filtros|grabad/i);
   });
 
   it('no inventa cifras, urgencias ni garantías', () => {

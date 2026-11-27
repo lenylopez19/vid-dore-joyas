@@ -10,3 +10,7 @@ coverage/
 .DS_Store
 Thumbs.db
 .pnpm-store/
+
+# Videos generados para redes: pesan mucho y no hacen falta para el sitio.
+marca/video/clips/
+marca/video/finales/
