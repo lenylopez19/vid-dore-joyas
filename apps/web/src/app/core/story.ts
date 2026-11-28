@@ -174,7 +174,7 @@ const REELS: readonly MotionClip[] = [
     src: 'videos/reel-colores.mp4',
     poster: 'videos/reel-colores-poster.webp',
     label:
-      'El brazalete Enredadera en la muñeca, un color tras otro. Dice: «6 colores. ¿Cuál es el tuyo?».',
+      'El brazalete Enredadera, un color tras otro. Dice: «8 colores. ¿Cuál es el tuyo?».',
     cta: 'Ver los colores',
   },
 ];

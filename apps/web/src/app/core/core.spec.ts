@@ -323,6 +323,13 @@ describe('Lo que se dice del brazalete', () => {
     expect(MOTION.notes).toMatch(/animaci/i);
   });
 
+  it('el video de los colores dice cuántos colores hay de verdad', () => {
+    // El número va pintado dentro del video: si cambia el catálogo, se rehace
+    // el video (`FOTOS.md`) y después lo que dice aquí.
+    const colors = MOTION_CLIPS.find((clip) => clip.id === 'reel-colores');
+    if (colors) expect(colors.label).toContain(`«${PRODUCTS.length} colores.`);
+  });
+
   it('el modelo 3D se llama por su nombre, y la foto es la foto', () => {
     expect(MODEL.model).toMatch(/modelo 3d/i);
     expect(MODEL.model).not.toMatch(/foto|video/i);
