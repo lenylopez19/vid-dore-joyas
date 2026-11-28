@@ -103,8 +103,10 @@ node apps/web/scripts/build-model-posters.mjs
 python apps/web/scripts/build-images.py
 ```
 
-El primero deja la imagen de cada color; el segundo, sus cuatro anchos en
-AVIF y WebP. Hay que repetirlos cada vez que cambie algo de `ui/model/` (la
+El primero deja dos imágenes de cada color; el segundo, sus cuatro anchos en
+AVIF y WebP. La segunda imagen es `<slug>-worn.webp`: el brazalete «puesto»,
+con el aro de canto y solo su mitad de delante, que abraza el extremo
+izquierdo del widget de pedido como si este lo llevara puesto. Hay que repetirlos cada vez que cambie algo de `ui/model/` (la
 forma, la luz, la cámara, la pose inicial) o el color de las piedras de un
 brazalete (`gems`), y al agregar un color. Si la imagen queda vieja, al
 cargar el modelo se nota un salto.

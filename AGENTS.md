@@ -94,7 +94,7 @@ revisa las plantillas.
 | Cambiar el color de las piedras del modelo 3D | `gems` en su `bracelet(...)` (`core/catalog/catalog.ts`): rojo, verde y azul, de 0 a 1. Después, rehacer su imagen fija |
 | Cambiar la forma del modelo 3D (piedras, tallo, broche) | `ui/model/enredadera.ts`. Después, rehacer las imágenes fijas |
 | Cambiar el oro, la luz, el giro o los destellos del modelo 3D | `ui/model/shaders.ts` (materiales y luz) y `ui/model/renderer.ts` (cámara, pose, giro, destellos). Después, rehacer las imágenes fijas |
-| Rehacer la imagen fija del modelo 3D | `node scripts/build-model-posters.mjs` y `python scripts/build-images.py` (`FOTOS.md`) |
+| Rehacer las imágenes del modelo 3D (la fija y la «puesta» del widget) | `node scripts/build-model-posters.mjs` y `python scripts/build-images.py` (`FOTOS.md`) |
 | Cambiar o agregar fotos | `FOTOS.md`: original en `image-sources/`, su entrada en `scripts/compose-photos.py`, y `python scripts/compose-photos.py` y `python scripts/build-images.py` |
 | Cambiar colores | `src/styles/themes.css` |
 | Usar un icono nuevo | Agrégalo al mapa de `ui/icon.ts` |
@@ -125,7 +125,8 @@ Las cinco primeras se comprueban solas con `pnpm test`
 - **Fotos en `<ui-photo>`.** El único `<img>` del proyecto es el suyo.
 - **Fotos completas.** Cada foto de `public/products/` tiene sus cuatro anchos
   y, la `-card`, su cuadrada para compartir: `python scripts/build-images.py`.
-  Cada color con modelo 3D tiene su imagen fija (`<slug>-model.webp`).
+  Cada color con modelo 3D tiene sus dos imágenes (`<slug>-model.webp` y
+  `<slug>-worn.webp`).
   Las dos fotos de cada brazalete salen de su original con
   `python scripts/compose-photos.py`.
 - **Datos fuera de las páginas.** Los productos y los datos de la tienda solo
@@ -140,7 +141,8 @@ Las cinco primeras se comprueban solas con `pnpm test`
   comprueba. No se tachan precios «de antes» que nunca se cobraron.
 - **Widget de pedido.** Las pastillas de cuántos brazaletes y la ficha en cristal son un
   solo componente (`ui/product.ts`, `ui-product-picker`): el mismo en la
-  portada, sobre la foto de la ficha y en la barra flotante de abajo. En la
+  portada, sobre la foto de la ficha y en la barra flotante de abajo. En su
+  extremo izquierdo lleva el brazalete «puesto» (regla «Modelo 3D»). En la
   ficha, el botón de pedir del widget que se está viendo respira, abre un halo
   verde y lo cruza un brillo para llamar la atención (`attention`, en
   `styles.css`); en la portada, no.
@@ -311,9 +313,10 @@ Las cinco primeras se comprueban solas con `pnpm test`
   (`ui-model`, `ui/model.ts`), es la primera imagen del brazalete en toda la
   tienda: en cada destacado de la portada y en la ficha (con la foto de
   segunda, a un toque en el interruptor «Modelo 3D / Foto», `ui-switch`; sus
-  opciones son `MODEL_VIEWS`, en `core/story.ts`), en la tarjeta del catálogo
-  y en la miniatura del widget de pedido. Las burbujas de «Elige tu color» y
-  lo que se comparte o ve Google siguen siendo fotos.
+  opciones son `MODEL_VIEWS`, en `core/story.ts`) y en la tarjeta del
+  catálogo. El widget de pedido no lleva el modelo, sino una imagen sacada de
+  él (abajo, «Puesto en el widget»). Las burbujas de «Elige tu color» y lo que
+  se comparte o ve Google siguen siendo fotos.
   - Es un modelo dibujado con números a partir de las fotos
     (`ui/model/enredadera.ts`), no una foto ni una grabación, y la tienda lo
     llama por su nombre (`MODEL` en `core/story.ts`): «Modelo 3D», nunca
@@ -337,6 +340,16 @@ Las cinco primeras se comprueban solas con `pnpm test`
     la forma, la luz, la cámara, la pose o el color de las piedras**: si no,
     se nota el salto. `pnpm test` avisa si a un color le falta, no si quedó
     vieja.
+  - **Puesto en el widget.** En el extremo izquierdo de la ficha en cristal
+    del widget de pedido (`ui-product-picker`) el brazalete va «puesto»:
+    `model.worn` (`<slug>-worn.webp`), otra imagen sacada del modelo, con el
+    aro de canto y solo su mitad de delante (`WORN` en
+    `ui/model/renderer.ts`). Es más alta que la ficha, así que asoma por
+    arriba y por abajo como si la rodeara, y su sombra cae sobre el cristal.
+    Es una imagen y no el modelo a propósito: el widget sale en cada
+    destacado y en la barra de abajo, y ahí un modelo girando costaría de más
+    para lo que se ve. Sale del mismo script que la imagen fija y se rehace
+    con ella.
   - No pesa en la carga. Va sin librerías (WebGL 2 a mano) y el código que
     pinta es un trozo aparte de unos 6 kB que se pide cuando un modelo entra
     en pantalla. Con «reducir movimiento», o si el navegador no puede con él,
