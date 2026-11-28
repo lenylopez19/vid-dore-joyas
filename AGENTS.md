@@ -31,7 +31,8 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
     catalog/photos.ts       Los anchos de cada foto y sus `srcset`.
     seo.ts                  Qué ven Google, WhatsApp y los asistentes de IA.
     story.ts                La voz de la tienda: la promesa, los sellos, la
-                            comparación y los momentos (portada y ficha).
+                            comparación y los momentos (portada y ficha), y
+                            los videos de «Míralo en movimiento».
     faq.ts                  Las preguntas frecuentes (portada y FAQPage).
     reviews.ts              Las opiniones y la nota de cada brazalete.
     whatsapp.ts             Texto del pedido y enlace wa.me.
@@ -51,7 +52,8 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
   src/styles/themes.css     Único archivo con colores.
   public/products/          Fotos de los productos y la imagen fija de su
                             modelo 3D: la original y sus tamaños.
-  public/videos/            El clip de cada color que lo tiene, y su portada.
+  public/videos/            El clip de cada color que lo tiene y los videos
+                            de redes (`reel-*`), cada uno con su portada.
   public/fonts/             La letra ya recortada (build-font.py).
   scripts/                  check-style-rules.mjs, compose-photos.py,
                             build-model-posters.mjs, build-images.py,
@@ -95,6 +97,7 @@ revisa las plantillas.
 | Cambiar la forma del modelo 3D (piedras, tallo, broche) | `ui/model/enredadera.ts`. Después, rehacer las imágenes fijas |
 | Cambiar el oro, la luz, el giro o los destellos del modelo 3D | `ui/model/shaders.ts` (materiales y luz) y `ui/model/renderer.ts` (cámara, pose, giro, destellos). Después, rehacer las imágenes fijas |
 | Rehacer las imágenes del modelo 3D (la fija y la «puesta» del widget) | `node scripts/build-model-posters.mjs` y `python scripts/build-images.py` (`FOTOS.md`) |
+| Agregar o quitar un video de «Míralo en movimiento» | `REELS` en `core/story.ts` y su archivo en `public/videos/` (`FOTOS.md`) |
 | Cambiar o agregar fotos | `FOTOS.md`: original en `image-sources/`, su entrada en `scripts/compose-photos.py`, y `python scripts/compose-photos.py` y `python scripts/build-images.py` |
 | Cambiar colores | `src/styles/themes.css` |
 | Usar un icono nuevo | Agrégalo al mapa de `ui/icon.ts` |
@@ -306,7 +309,14 @@ Las cinco primeras se comprueban solas con `pnpm test`
   su portada `<slug>-poster.webp`. Se pinta con `ui-clip` (`ui/clip.ts`): no
   se baja con la página, arranca en silencio al verse y se pausa al salir;
   con «reducir movimiento» o ahorro de datos no arranca solo. Sale en la
-  ficha de ese color y, el primero que haya, en la portada. Los clips son
+  ficha de ese color y en la fila «Míralo en movimiento» de la portada
+  (`MOTION_CLIPS` en `core/story.ts`): primero el clip de cada color que lo
+  tiene y después los videos de redes (`REELS`, `public/videos/reel-*.mp4`),
+  que son esos mismos clips con una frase encima y un cierre con el nombre y
+  el WhatsApp de la tienda. Ese cierre va pintado dentro del video: si cambia
+  el número, se rehacen; y lo que dice cada uno tiene que seguir siendo
+  cierto (el de los colores dice «6 colores» y la tienda ya tiene ocho: está
+  pendiente de rehacer). Los clips son
   animaciones generadas a partir de la foto del producto, no grabaciones, y
   la tienda lo dice junto al video (`MOTION.note` en `core/story.ts`): no se
   quita esa línea ni se presentan como video real. Un clip donde el

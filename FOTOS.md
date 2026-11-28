@@ -93,6 +93,21 @@ texto ni sonido) que se ve en su ficha y, el primero que haya, en la portada.
    primer cuadro, a 720 × 1280) a `apps/web/public/videos/<slug>-poster.webp`.
 4. Pon `hasVideo: true` en ese color (`core/catalog/catalog.ts`).
 
+### Los videos de redes en la portada
+
+La fila «Míralo en movimiento» de la portada lleva, después de los clips de
+cada color, los videos que se hicieron para redes (`marca/video/finales/`).
+Para agregar uno:
+
+1. Recomprímelo sin sonido a 720 × 1280, H.264, unos 2,2 Mbit/s, y guárdalo
+   como `apps/web/public/videos/reel-<nombre>.mp4`. Los originales pesan
+   8,5 MB; así quedan en menos de 2. Con ffmpeg:
+   `ffmpeg -i entrada.mp4 -an -vf scale=720:1280 -b:v 2200k -movflags +faststart reel-<nombre>.mp4`
+2. Su portada es el primer cuadro, a 720 × 1280:
+   `apps/web/public/videos/reel-<nombre>-poster.webp`.
+3. Agrégalo a `REELS` en `core/story.ts`, con lo que dice el texto del video
+   en `label` (es lo que lee quien no lo ve) y el brazalete al que lleva.
+
 Es una animación hecha a partir de la foto, no una grabación, y la tienda lo
 dice junto al video. Cuando haya un video real del brazalete, va en el mismo
 sitio y se quita esa nota (`MOTION.note` en `core/story.ts`).
