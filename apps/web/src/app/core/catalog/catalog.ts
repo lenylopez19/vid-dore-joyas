@@ -32,8 +32,9 @@ export type GemColor = readonly [number, number, number];
  */
 export interface ProductModel {
   /**
-   * El color de las piedras del modelo: uno, o dos que se alternan. No es un
-   * color de la interfaz, es el del brazalete, como el de su foto.
+   * El color de las piedras del modelo: uno, o dos o tres que se turnan de
+   * piedra en piedra. No es un color de la interfaz, es el del brazalete, como
+   * el de su foto.
    */
   gems: readonly GemColor[];
   /**
@@ -249,9 +250,16 @@ export const HIGHLIGHTS: readonly ProductHighlight[] = [
   },
 ];
 
-/** El rojo y el verde de las piedras: los comparten el Rubí, el Esmeralda y el Navidad. */
+/** Los colores de las piedras que comparten varios brazaletes. */
 const RUBY: GemColor = [0.72, 0.01, 0.03];
 const EMERALD: GemColor = [0.01, 0.42, 0.15];
+const ROSE: GemColor = [1, 0.42, 0.6];
+const CRYSTAL: GemColor = [0.97, 0.98, 1];
+/** El verde del Vitral tira a oliva, y su violeta es oscuro, casi azul. */
+const OLIVE: GemColor = [0.1, 0.27, 0.02];
+const VIOLET: GemColor = [0.15, 0.1, 0.4];
+/** El lila del Primavera: un violeta claro, de pastel. */
+const LILAC: GemColor = [0.56, 0.45, 0.86];
 
 /** Lo que cambia de un color a otro; lo demás es igual en todas. */
 function bracelet(color: {
@@ -265,7 +273,7 @@ function bracelet(color: {
   styling: string;
   alt: string;
   occasions: readonly string[];
-  /** El color de sus piedras en el modelo 3D: uno, o dos que se alternan. */
+  /** El color de sus piedras en el modelo 3D: uno, o dos o tres que se turnan. */
   gems: readonly GemColor[];
   /** Si ya tiene clip en `public/videos/<slug>.mp4` con su `-poster.webp`. */
   hasVideo?: boolean;
@@ -371,7 +379,7 @@ export const PRODUCTS: readonly Product[] = [
       'Con colores pastel, con blanco o con jeans y una camiseta. Es el más fácil de llevar a diario.',
     alt: 'Brazalete dorado de enredadera con cristales rosados, puesto en la muñeca',
     occasions: ['Cumpleaños', 'Quince años', 'Amistad'],
-    gems: [[1, 0.42, 0.6]],
+    gems: [ROSE],
   }),
   bracelet({
     slug: 'brazalete-cristal',
@@ -385,7 +393,7 @@ export const PRODUCTS: readonly Product[] = [
       'No hay con qué no combine. Si vas a llevar dos, este es el que acompaña a cualquier otro color.',
     alt: 'Brazalete dorado de enredadera con cristales transparentes, puesto en la muñeca',
     occasions: ['Boda', 'Graduación', 'Todos los días'],
-    gems: [[0.97, 0.98, 1]],
+    gems: [CRYSTAL],
   }),
   bracelet({
     slug: 'brazalete-navidad',
@@ -401,6 +409,34 @@ export const PRODUCTS: readonly Product[] = [
     occasions: ['Navidad', 'Angelito', 'Cena de fin de año'],
     gems: [RUBY, EMERALD],
     hasVideo: true,
+  }),
+  bracelet({
+    slug: 'brazalete-vitral',
+    name: 'Brazalete Vitral',
+    color: 'Rojo, verde y violeta',
+    tone: 'rojas, verdes y violetas',
+    mood: 'Todos los colores, una sola joya',
+    description:
+      'Rojo, verde y violeta entre hojas doradas, como la luz que atraviesa un vitral. Para la que no quiere elegir un solo color: cada piedra es distinta de la de al lado, y juntas se ven como una joya de las de antes.',
+    styling:
+      'Con negro, con blanco o con un solo color liso: deja que los colores los ponga él. Va con cualquiera de tus anillos dorados.',
+    alt: 'Brazalete dorado de enredadera con cristales rojos, verdes y violetas, sobre tela satinada',
+    occasions: ['Cumpleaños', 'Fiesta', 'Para ti'],
+    gems: [RUBY, OLIVE, VIOLET],
+  }),
+  bracelet({
+    slug: 'brazalete-primavera',
+    name: 'Brazalete Primavera',
+    color: 'Rosa, lila y cristal',
+    tone: 'rosadas, lilas y transparentes',
+    mood: 'Suave como una mañana de abril',
+    description:
+      'Rosa, lila y cristal sobre la enredadera dorada: tres tonos claros que se llevan como un ramo recién hecho. Delicado sin ser tímido, de los que hacen que te miren la mano cuando hablas.',
+    styling:
+      'Con tonos pastel, con blanco o con lino. Es el que mejor acompaña un vestido de flores o uñas en nude.',
+    alt: 'Brazalete dorado de enredadera con cristales rosados, lilas y transparentes',
+    occasions: ['Día de las Madres', 'Quince años', 'Bautizo'],
+    gems: [ROSE, CRYSTAL, LILAC],
   }),
 ];
 
