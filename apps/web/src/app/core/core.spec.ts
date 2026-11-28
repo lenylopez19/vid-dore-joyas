@@ -54,7 +54,7 @@ describe('Catálogo', () => {
     }
   });
 
-  it('el modelo 3D de un color lleva sus piedras: uno o dos colores, de 0 a 1', () => {
+  it('el modelo 3D de un color lleva sus piedras: de uno a tres colores, de 0 a 1', () => {
     for (const product of PRODUCTS) {
       if (!product.model) continue;
       const { gems, poster } = product.model;
@@ -62,7 +62,8 @@ describe('Catálogo', () => {
       expect(poster).toBe(`products/${product.slug}-model.webp`);
       // Y la que abraza el extremo del widget de pedido.
       expect(product.model.worn).toBe(`products/${product.slug}-worn.webp`);
-      expect(gems.length === 1 || gems.length === 2).toBe(true);
+      expect(gems.length).toBeGreaterThanOrEqual(1);
+      expect(gems.length).toBeLessThanOrEqual(3);
       for (const gem of gems) {
         expect(gem.length).toBe(3);
         expect(gem.every((channel) => channel >= 0 && channel <= 1)).toBe(true);

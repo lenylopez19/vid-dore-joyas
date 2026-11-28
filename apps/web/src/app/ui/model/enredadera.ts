@@ -41,8 +41,13 @@ const STEM = { z: 0.09, wave: 0.16, radius: 0.062 } as const;
 
 /** Cuántos lados tiene el contorno de cada piedra (par: la mesa lleva la mitad). */
 const FACETS = 16;
-/** Números por vértice de piedra: sitio, cara, sitio dentro de la piedra, sus dos ejes y su tono. */
+/** Números por vértice de piedra: sitio, cara, sitio dentro de la piedra, sus dos ejes y su turno. */
 export const GEM_STRIDE = 16;
+/**
+ * Cuántos turnos de color hay: cada piedra lleva uno, de 0 a 7, y quien pinta
+ * le da a cada turno un color del brazalete (`turno % colores`).
+ */
+export const GEM_TURNS = NODES + 1;
 /** Números por vértice de metal: sitio y cara. */
 export const METAL_STRIDE = 6;
 
@@ -440,8 +445,9 @@ function vine(gems: Gems, metal: Metal, from: number, to: number, tones: readonl
 let cached: BraceletGeometry | null = null;
 
 /**
- * El brazalete entero. Las piedras llevan un tono, 0 o 1: los brazaletes de
- * un solo color pintan los dos igual, y el de dos colores los alterna.
+ * El brazalete entero. Cada piedra lleva su turno (`GEM_TURNS`): quien pinta
+ * reparte por turnos los colores del brazalete, así que el de un solo color
+ * las pinta todas igual, el de dos los alterna y el de tres los va rotando.
  * Se calcula una vez y sirve para todos los colores.
  */
 export function enredadera(): BraceletGeometry {
@@ -464,15 +470,17 @@ export function enredadera(): BraceletGeometry {
     false,
     6,
   );
-  for (let node = 1; node < NODES; node++) ovalStone(gems, metal, node * STEP, node % 2);
+  for (let node = 1; node < NODES; node++) ovalStone(gems, metal, node * STEP, node);
 
   // El tallo se mete debajo de cada pieza: mirando el aro de canto, si
   // acabara en el borde se vería un hueco entre el tallo y la piedra.
   const reach = (node: number) => (node % NODES === 0 ? CLASP.a - 0.1 : OVAL.a - 0.2);
   for (let node = 0; node < NODES; node++) {
+    // Las dos hojas del tramo llevan turnos seguidos: nunca del mismo color
+    // si el brazalete tiene más de uno.
     vine(gems, metal, node * STEP + reach(node), (node + 1) * STEP - reach(node + 1), [
-      (node + 1) % 2,
-      node % 2,
+      node + 1,
+      node,
     ]);
   }
 

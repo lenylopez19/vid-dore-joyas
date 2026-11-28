@@ -14,6 +14,7 @@
  * Los colores de este archivo no son de la interfaz: son la luz de la escena
  * y el oro del brazalete, igual que los de una foto.
  */
+import { GEM_TURNS } from './enredadera';
 
 /**
  * Cuántos focos pequeños hay en el estudio. Dónde van lo decide quien pinta
@@ -149,7 +150,7 @@ flat in vec3 vAxisZ;
 flat in float vTone;
 uniform vec3 uEye;
 uniform float uCut;
-uniform vec3 uGem[2];
+uniform vec3 uGem[${GEM_TURNS}];
 out vec4 color;
 
 // La circonia dobla la luz casi como el diamante.
@@ -167,7 +168,7 @@ void main() {
   vec3 view = normalize(vPosition - uEye);
   vec3 normal = normalize(vNormal);
   if (dot(normal, view) > 0.0) normal = -normal;
-  vec3 tint = vTone < 0.5 ? uGem[0] : uGem[1];
+  vec3 tint = uGem[int(vTone + 0.5)];
 
   // La piedra tiene sus propios ejes: a lo largo, a lo ancho y hacia fuera.
   vec3 axisX = normalize(vAxisX);

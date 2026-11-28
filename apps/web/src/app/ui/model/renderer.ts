@@ -16,6 +16,7 @@
 import {
   enredadera,
   GEM_STRIDE,
+  GEM_TURNS,
   METAL_STRIDE,
   OUTER_RADIUS,
   type BraceletGeometry,
@@ -47,7 +48,7 @@ export type Look = 'turning' | 'worn';
 export interface BraceletStudio {
   /**
    * Pinta en `target`, que es un lienzo cuadrado, el brazalete con las piedras
-   * de `gems` (un color, o dos que se alternan) como está a los `seconds`
+   * de `gems` (un color, o dos o tres que se turnan) como está a los `seconds`
    * segundos de giro. A los 0 segundos es la pose de la imagen fija
    * (`scripts/build-model-posters.mjs`). Devuelve `false` si no pudo pintar.
    */
@@ -249,7 +250,8 @@ function create(): BraceletStudio | null {
   gl.bindVertexArray(null);
 
   // Dos tonos: un brazalete de un solo color pinta los dos igual.
-  const tints = new Float32Array(6);
+  // El color de cada turno de piedra: los del brazalete, repartidos por turnos.
+  const tints = new Float32Array(GEM_TURNS * 3);
   const lens = camera(DISTANCE);
   const eye: Vec3 = [0, 0, DISTANCE];
 
@@ -294,8 +296,9 @@ function create(): BraceletStudio | null {
       // más chicos se pintan en una esquina.
       if (canvas.width < size) canvas.width = canvas.height = Math.ceil(size / GROW) * GROW;
 
-      const first = gems[0] ?? [1, 1, 1];
-      tints.set([...first, ...(gems[1] ?? first)]);
+      for (let turn = 0; turn < GEM_TURNS; turn++) {
+        tints.set(gems[turn % (gems.length || 1)] ?? [1, 1, 1], turn * 3);
+      }
 
       gl.viewport(0, 0, size, size);
       gl.enable(gl.SCISSOR_TEST);
