@@ -313,10 +313,11 @@ Las cinco primeras se comprueban solas con `pnpm test`
   (`MOTION_CLIPS` en `core/story.ts`): primero el clip de cada color que lo
   tiene y después los videos de redes (`REELS`, `public/videos/reel-*.mp4`),
   que son esos mismos clips con una frase encima y un cierre con el nombre y
-  el WhatsApp de la tienda. Ese cierre va pintado dentro del video: si cambia
-  el número, se rehacen; y lo que dice cada uno tiene que seguir siendo
-  cierto (el de los colores dice «6 colores» y la tienda ya tiene ocho: está
-  pendiente de rehacer). Los clips son
+  el WhatsApp de la tienda (el de los colores no parte de un clip: es la foto
+  de cada color, una tras otra). Ese cierre va pintado dentro del video: si
+  cambia el número, se rehacen; y lo que dice cada uno tiene que seguir
+  siendo cierto (el de los colores dice «8 colores»: al agregar o quitar un
+  color, se rehace). Los clips son
   animaciones generadas a partir de la foto del producto, no grabaciones, y
   la tienda lo dice junto al video (`MOTION.note` en `core/story.ts`): no se
   quita esa línea ni se presentan como video real. Un clip donde el

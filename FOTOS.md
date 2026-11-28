@@ -108,6 +108,14 @@ Para agregar uno:
 3. Agrégalo a `REELS` en `core/story.ts`, con lo que dice el texto del video
    en `label` (es lo que lee quien no lo ve) y el brazalete al que lleva.
 
+El de los colores (`reel-colores`, `marca/video/finales/v4-colores.mp4`) no
+sale de un clip: es el cuadro de cada color (`marca/video/cuadros/`, 1080 ×
+1920), 0,9 s cada uno y acercándose apenas, con «8 colores. ¿Cuál es el
+tuyo?» arriba y el mismo cierre que los demás. Dice cuántos colores hay, así
+que al agregar o quitar uno se monta de nuevo, con el cuadro del color nuevo
+y el número cambiado. El Vitral y el Primavera van con su foto de producto,
+porque todavía no tienen una en la muñeca.
+
 Es una animación hecha a partir de la foto, no una grabación, y la tienda lo
 dice junto al video. Cuando haya un video real del brazalete, va en el mismo
 sitio y se quita esa nota (`MOTION.note` en `core/story.ts`).
