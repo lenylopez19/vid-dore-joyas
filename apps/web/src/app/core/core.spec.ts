@@ -60,6 +60,8 @@ describe('Catálogo', () => {
       const { gems, poster } = product.model;
       // La imagen fija desde la que arranca el giro.
       expect(poster).toBe(`products/${product.slug}-model.webp`);
+      // Y la que abraza el extremo del widget de pedido.
+      expect(product.model.worn).toBe(`products/${product.slug}-worn.webp`);
       expect(gems.length === 1 || gems.length === 2).toBe(true);
       for (const gem of gems) {
         expect(gem.length).toBe(3);

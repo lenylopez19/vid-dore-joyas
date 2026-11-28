@@ -34,6 +34,15 @@ import {
 /** Un color en rojo, verde y azul, de 0 a 1. */
 export type Rgb = readonly [number, number, number];
 
+/**
+ * Cómo se mira el brazalete. `turning` es el modelo que gira, visto un poco
+ * desde arriba, con su sombra. `worn` es el brazalete «puesto»: de canto,
+ * con el aro de arriba abajo y solo la mitad de delante, como se ve alrededor
+ * de una muñeca. De esa pose solo se saca una imagen fija, la que abraza el
+ * extremo del widget de pedido.
+ */
+export type Look = 'turning' | 'worn';
+
 /** El motor que pinta: uno solo para todos los brazaletes de la pantalla. */
 export interface BraceletStudio {
   /**
@@ -42,7 +51,12 @@ export interface BraceletStudio {
    * segundos de giro. A los 0 segundos es la pose de la imagen fija
    * (`scripts/build-model-posters.mjs`). Devuelve `false` si no pudo pintar.
    */
-  paint(target: CanvasRenderingContext2D, gems: readonly Rgb[], seconds: number): boolean;
+  paint(
+    target: CanvasRenderingContext2D,
+    gems: readonly Rgb[],
+    seconds: number,
+    look?: Look,
+  ): boolean;
 }
 
 /** Cuánto abre la cámara de arriba abajo. Poco: de lejos, como un teleobjetivo. */
@@ -66,6 +80,14 @@ const START = -4 * ((2 * Math.PI) / 7);
 const LIFT = 0.2;
 /** Qué parte del ancho ocupa el aro. */
 const FIT = 0.86;
+/**
+ * El brazalete «puesto»: el aro de canto, girado un poco para que se vea la
+ * curva; una ovalada al frente; y fuera todo lo que queda más atrás que
+ * `cut` (en centímetros desde el centro del aro), que es lo que tapa lo que
+ * lo lleva puesto.
+ */
+const WORN = { tilt: -0.46, spin: START, cut: 0 } as const;
+
 /**
  * En qué puntos del giro destella una piedra, contados desde que pasa por
  * delante. Ahí se pone un foco: donde su mesa lo devuelve a quien mira.
@@ -265,7 +287,7 @@ function create(): BraceletStudio | null {
   };
 
   return {
-    paint(target, gems, seconds) {
+    paint(target, gems, seconds, look = 'turning') {
       const size = Math.min(target.canvas.width, target.canvas.height, LARGEST);
       if (lost || size < 1) return false;
       // El lienzo escondido es tan grande como el mayor de los modelos; los
@@ -281,17 +303,27 @@ function create(): BraceletStudio | null {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // Gira sobre su eje y se mece apenas, para que la luz no pase siempre igual.
+      // Gira sobre su eje y se mece apenas, para que la luz no pase siempre
+      // igual. Puesto, va de canto: el eje del aro, acostado.
+      const worn = look === 'worn';
       const sway = Math.sin(seconds * 0.5) * 0.05;
-      const model = pose(START + seconds * TURN, TILT + sway);
+      const model = worn
+        ? multiply(
+            rotation('y', WORN.tilt),
+            multiply(rotation('z', Math.PI / 2), rotation('y', WORN.spin)),
+          )
+        : pose(START + seconds * TURN, TILT + sway);
+      const lift = worn ? 0 : LIFT;
+      const cut = worn ? WORN.cut : -LARGEST;
 
       // Los destellos: una piedra destella cuando su mesa hace de espejo
       // entre un foco y quien mira. El primer cuadrado es la sombra.
       let squares = 0;
-      square(squares++, 0, LIFT - FIT * 0.86, FIT * 0.98, FIT * 0.2, 0.2);
+      square(squares++, 0, lift - FIT * 0.86, FIT * 0.98, FIT * 0.2, worn ? 0 : 0.2);
       for (const sparkle of geometry.sparkles) {
         const normal = turned(model, sparkle.normal);
         const at = turned(model, sparkle.position);
+        if (at[2] < cut) continue;
         const toEye: Vec3 = [eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]];
         const length = Math.hypot(toEye[0], toEye[1], toEye[2]);
         const facing = (normal[0] * toEye[0] + normal[1] * toEye[1] + normal[2] * toEye[2]) / length;
@@ -311,7 +343,7 @@ function create(): BraceletStudio | null {
         if (power < 0.03) continue;
         const w = lens[3] * at[0] + lens[7] * at[1] + lens[11] * at[2] + lens[15];
         const x = (lens[0] * at[0] + lens[4] * at[1] + lens[8] * at[2] + lens[12]) / w;
-        const y = (lens[1] * at[0] + lens[5] * at[1] + lens[9] * at[2] + lens[13]) / w + LIFT;
+        const y = (lens[1] * at[0] + lens[5] * at[1] + lens[9] * at[2] + lens[13]) / w + lift;
         const reach = FIT * (0.13 + 0.2 * power);
         square(squares++, x, y, reach, reach, power);
       }
@@ -334,7 +366,8 @@ function create(): BraceletStudio | null {
         gl.useProgram(piece);
         gl.uniformMatrix4fv(place(piece, 'uModel'), false, model);
         gl.uniformMatrix4fv(place(piece, 'uCamera'), false, lens);
-        gl.uniform1f(place(piece, 'uLift'), LIFT);
+        gl.uniform1f(place(piece, 'uLift'), lift);
+        gl.uniform1f(place(piece, 'uCut'), cut);
         gl.uniform3f(place(piece, 'uEye'), eye[0], eye[1], eye[2]);
         gl.uniform3fv(place(piece, 'uLamps'), lamps);
       }

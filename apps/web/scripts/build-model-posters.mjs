@@ -1,5 +1,8 @@
-// Saca la imagen fija del modelo 3D de cada brazalete:
-// public/products/<slug>-model.webp (896 × 896, sin fondo).
+// Saca las imágenes fijas del modelo 3D de cada brazalete (896 × 896, sin
+// fondo):
+//   public/products/<slug>-model.webp  el modelo, como arranca el giro
+//   public/products/<slug>-worn.webp   el brazalete «puesto», de canto: el
+//                                      que abraza el extremo del widget de pedido
 //
 // Es lo que se ve mientras el modelo llega, así que tiene que ser el mismo
 // brazalete en la misma pose en que arranca el giro. Por eso no se dibuja
@@ -48,10 +51,14 @@ const PAGE = `<!doctype html>
     const context = canvas.getContext('2d');
     for (const product of PRODUCTS) {
       if (!product.model) continue;
-      if (!studio.paint(context, product.model.gems, 0)) throw new Error('No se pudo pintar ' + product.slug);
-      const image = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.92));
-      if (!image || image.type !== 'image/webp') throw new Error('Este navegador no guarda WebP');
-      await say('/save/' + product.model.poster, image);
+      // Dos imágenes por color: el modelo en la pose en que arranca el giro,
+      // y el brazalete «puesto», el que abraza el extremo del widget de pedido.
+      for (const [look, file] of [['turning', product.model.poster], ['worn', product.model.worn]]) {
+        if (!studio.paint(context, product.model.gems, 0, look)) throw new Error('No se pudo pintar ' + product.slug);
+        const image = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.92));
+        if (!image || image.type !== 'image/webp') throw new Error('Este navegador no guarda WebP');
+        await say('/save/' + file, image);
+      }
     }
     await say('/done', '');
     document.body.textContent = 'Listo. Ya puedes cerrar esta pestaña.';
@@ -96,9 +103,14 @@ const server = createServer(async (request, response) => {
     } else if (request.method === 'POST' && path.startsWith('/save/')) {
       // Solo se escribe donde van las imágenes de los modelos.
       const name = path.slice('/save/'.length);
-      if (!/^products\/[a-z0-9-]+-model\.webp$/.test(name)) return void response.writeHead(400).end();
-      writeFileSync(join(publicDir, name), await body(request));
-      saved.push(name);
+      if (!/^products\/[a-z0-9-]+-(model|worn)\.webp$/.test(name)) return void response.writeHead(400).end();
+      // La que salió igual no se toca: así `build-images.py` no rehace sus
+      // tamaños, que es lo que tarda.
+      const file = join(publicDir, name);
+      const image = await body(request);
+      const same = existsSync(file) && readFileSync(file).equals(image);
+      if (!same) writeFileSync(file, image);
+      saved.push(same ? `${name} (igual que antes)` : name);
       response.writeHead(204).end();
     } else if (request.method === 'POST' && path === '/done') {
       response.writeHead(204).end();

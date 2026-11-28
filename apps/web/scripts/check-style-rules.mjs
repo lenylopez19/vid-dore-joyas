@@ -116,10 +116,12 @@ if (existsSync(catalog) && existsSync(products)) {
   const source = readFileSync(catalog, 'utf8');
   if (source.includes('-model.webp')) {
     for (const [, slug] of source.matchAll(/slug:\s*'([^']+)'/g)) {
-      if (!existsSync(join(products, `${slug}-model.webp`))) {
-        problems.push(
-          `public/products/${slug}-model.webp  falta: corre node scripts/build-model-posters.mjs`,
-        );
+      for (const image of [`${slug}-model.webp`, `${slug}-worn.webp`]) {
+        if (!existsSync(join(products, image))) {
+          problems.push(
+            `public/products/${image}  falta: corre node scripts/build-model-posters.mjs`,
+          );
+        }
       }
     }
   }

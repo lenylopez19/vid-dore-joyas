@@ -90,7 +90,7 @@ def main() -> None:
     for master in found:
         stamp = master.stat().st_mtime
         image = Image.open(master)
-        expected = MODEL if master.stem.endswith('-model') else PHOTO
+        expected = MODEL if master.stem.endswith(('-model', '-worn')) else PHOTO
         if image.size != expected:
             print(f'  ! {master.name}: mide {image.size}, se esperaba {expected}')
         cache: dict[int, Image.Image] = {}

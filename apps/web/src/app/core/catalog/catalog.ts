@@ -42,6 +42,12 @@ export interface ProductModel {
    * sale del propio modelo con `node scripts/build-model-posters.mjs`.
    */
   poster: string;
+  /**
+   * El brazalete «puesto»: otra imagen sacada del modelo, de canto y sin la
+   * mitad de atrás, que abraza el extremo del widget de pedido como si este
+   * lo llevara puesto. Sale del mismo script que `poster`.
+   */
+  worn: string;
 }
 
 /** Cuántos brazaletes se llevan de una vez: uno, o un pack con descuento. */
@@ -280,7 +286,11 @@ function bracelet(color: {
     highlights: HIGHLIGHTS,
     images: [{ src: `products/${color.slug}-1.webp`, alt: color.alt }],
     cardImage: `products/${color.slug}-card.webp`,
-    model: { gems: color.gems, poster: `products/${color.slug}-model.webp` },
+    model: {
+      gems: color.gems,
+      poster: `products/${color.slug}-model.webp`,
+      worn: `products/${color.slug}-worn.webp`,
+    },
     ...(color.hasVideo
       ? {
           video: {

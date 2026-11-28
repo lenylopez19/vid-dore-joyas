@@ -22,6 +22,8 @@ export interface ModelSource {
   gems: readonly Rgb[];
   /** La imagen fija del modelo: el mismo brazalete, en la pose en que arranca. */
   poster: string;
+  /** El brazalete «puesto», de canto: la imagen que abraza el extremo del widget de pedido. */
+  worn: string;
 }
 
 /**

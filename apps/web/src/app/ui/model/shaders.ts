@@ -95,9 +95,13 @@ export const METAL_FRAGMENT = `${COMMON}
 in vec3 vPosition;
 in vec3 vNormal;
 uniform vec3 uEye;
+uniform float uCut;
 out vec4 color;
 
 void main() {
+  // Lo que queda detrás del corte no se pinta: la mitad del aro que se
+  // esconde cuando el brazalete va «puesto».
+  if (vPosition.z < uCut) discard;
   vec3 view = normalize(vPosition - uEye);
   vec3 normal = normalize(vNormal);
   if (dot(normal, view) > 0.0) normal = -normal;
@@ -144,6 +148,7 @@ flat in vec3 vAxisX;
 flat in vec3 vAxisZ;
 flat in float vTone;
 uniform vec3 uEye;
+uniform float uCut;
 uniform vec3 uGem[2];
 out vec4 color;
 
@@ -158,6 +163,7 @@ vec3 pavilion(int k) {
 }
 
 void main() {
+  if (vPosition.z < uCut) discard;
   vec3 view = normalize(vPosition - uEye);
   vec3 normal = normalize(vNormal);
   if (dot(normal, view) > 0.0) normal = -normal;

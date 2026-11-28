@@ -466,8 +466,9 @@ export function enredadera(): BraceletGeometry {
   );
   for (let node = 1; node < NODES; node++) ovalStone(gems, metal, node * STEP, node % 2);
 
-  // El tallo entra un poco en cada pieza, para que no se vea el corte.
-  const reach = (node: number) => (node % NODES === 0 ? CLASP.a : OVAL.a) - 0.04;
+  // El tallo se mete debajo de cada pieza: mirando el aro de canto, si
+  // acabara en el borde se vería un hueco entre el tallo y la piedra.
+  const reach = (node: number) => (node % NODES === 0 ? CLASP.a - 0.1 : OVAL.a - 0.2);
   for (let node = 0; node < NODES; node++) {
     vine(gems, metal, node * STEP + reach(node), (node + 1) * STEP - reach(node + 1), [
       (node + 1) % 2,
