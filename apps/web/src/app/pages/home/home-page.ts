@@ -26,6 +26,7 @@ import {
   MODEL_VIEWS,
   MOMENTS,
   MOTION,
+  MOTION_CLIPS,
   SEALS,
   VERSUS,
 } from '../../core/story';
@@ -314,34 +315,41 @@ const STEPS: readonly { icon: IconName; title: string; text: string }[] = [
         </ul>
       </section>
 
-      <!-- El brazalete en movimiento: el clip del primer color que lo tenga,
-           con enlace a su ficha. Sale de core/catalog y core/story. -->
-      @if (moving; as product) {
+      <!-- El brazalete en movimiento: una fila con el clip de cada color que
+           lo tiene y los videos de redes, cada uno con el enlace a su ficha.
+           Sale de core/story (MOTION_CLIPS). Cada video baja solo al verse. -->
+      @if (clips.length > 0) {
         <section class="mx-auto max-w-6xl px-5 pt-12" aria-labelledby="motion-heading">
-          <!-- En el teléfono: título, clip y botón, uno debajo del otro. Desde
-               sm, el clip a la izquierda y el texto con su botón al lado. -->
-          <div class="grid gap-5 sm:grid-cols-[16rem_1fr] sm:items-center sm:gap-x-10">
-            <div class="sm:col-start-2 sm:row-start-1 sm:self-end">
-              <h2
-                id="motion-heading"
-                class="text-[26px] leading-tight font-medium text-balance sm:text-3xl"
-              >
-                {{ motion.heading }}
-              </h2>
-              <p class="mt-3 max-w-md text-[17px] leading-relaxed text-muted">{{ motion.text }}</p>
-            </div>
-            <div class="mx-auto w-full max-w-xs sm:col-start-1 sm:row-span-2 sm:row-start-1">
-              <ui-clip
-                [src]="product.video!.src"
-                [poster]="product.video!.poster"
-                [label]="product.name + ' en movimiento'"
-              />
-              <p class="mt-2 text-center text-[13px] text-muted">{{ motion.note }}</p>
-            </div>
-            <div class="sm:col-start-2 sm:row-start-2 sm:self-start">
-              <a uiButton [routerLink]="['/producto', product.slug]">Ver el {{ product.name }}</a>
-            </div>
-          </div>
+          <h2
+            id="motion-heading"
+            class="text-[26px] leading-tight font-medium text-balance sm:text-3xl"
+          >
+            {{ motion.heading }}
+          </h2>
+          <p class="mt-3 max-w-md text-[17px] leading-relaxed text-muted">{{ motion.text }}</p>
+
+          <ul
+            class="-mx-5 mt-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 scrollbar-none"
+            role="list"
+          >
+            @for (clip of clips; track clip.id) {
+              <li class="w-56 shrink-0 snap-start sm:w-60">
+                <ui-clip [src]="clip.src" [poster]="clip.poster" [label]="clip.label" />
+                @if (clip.slug; as slug) {
+                  <a uiButton class="mt-3 w-full" [routerLink]="['/producto', slug]">
+                    {{ clip.cta }}
+                  </a>
+                } @else {
+                  <a uiButton class="mt-3 w-full" routerLink="/" fragment="colores">
+                    {{ clip.cta }}
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+          <p class="mt-2 text-[13px] text-muted">
+            {{ clips.length > 1 ? motion.notes : motion.note }}
+          </p>
         </section>
       }
 
@@ -514,7 +522,7 @@ export class HomePage {
   /** Las dos imágenes de cada destacado: primero el modelo 3D, después la foto. */
   protected readonly viewOptions = MODEL_VIEWS;
   /** El primer color que ya tiene clip; sin ninguno, la sección no sale. */
-  protected readonly moving = PRODUCTS.find((product) => product.video) ?? null;
+  protected readonly clips = MOTION_CLIPS;
   protected readonly closing = CLOSING;
   protected readonly zones = DELIVERY_ZONES;
   protected readonly faq = FAQ;

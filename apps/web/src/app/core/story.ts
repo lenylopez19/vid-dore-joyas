@@ -8,6 +8,7 @@
  * con la ficha del fabricante (está resumida en `catalog.ts`): nada de
  * cifras de clientas, reseñas ni promesas que no sean ciertas.
  */
+import { PRODUCTS } from './catalog/catalog';
 import { SHOP } from './shop';
 
 /** Los iconos que usa esta página; cada uno existe en `ui/icon.ts`. */
@@ -116,7 +117,89 @@ export const MOTION = {
   heading: 'Míralo en movimiento',
   text: 'Un giro de muñeca y cada cristal atrapa la luz. Así se ve cuando te mueves.',
   note: 'Animación hecha a partir de la foto del brazalete.',
+  /** Bajo la fila de la portada, donde hay varios. */
+  notes: 'Animaciones hechas a partir de las fotos de los brazaletes.',
 } as const;
+
+/** Un video de la fila «Míralo en movimiento» de la portada. */
+export interface MotionClip {
+  id: string;
+  src: string;
+  /** Su primer cuadro: lo que se ve mientras el video no ha empezado. */
+  poster: string;
+  /** Qué se ve y qué dice el texto que lleva encima, para quien no lo ve. */
+  label: string;
+  /** El botón de debajo: qué dice y a qué ficha lleva. Sin `slug`, a los colores de la portada. */
+  cta: string;
+  slug?: string;
+}
+
+/**
+ * Los videos que se hicieron para redes (`marca/video/finales/`), recomprimidos
+ * para la web: el mismo brazalete en movimiento, con una frase encima y, al
+ * final, el nombre de la tienda y su WhatsApp. Ese cierre va pintado dentro
+ * del video: si cambia el número de `shop.ts`, hay que rehacerlos. Lo que
+ * dicen tiene que ser tan cierto como el resto de la tienda.
+ */
+const REELS: readonly MotionClip[] = [
+  {
+    id: 'reel-regalo',
+    src: 'videos/reel-regalo.mp4',
+    poster: 'videos/reel-regalo-poster.webp',
+    label:
+      'Brazalete Navidad en la muñeca, en movimiento. Dice: «Dijiste que no querías nada… pero vi esto y pensé en ti».',
+    cta: 'Ver el Navidad',
+    slug: 'brazalete-navidad',
+  },
+  {
+    id: 'reel-outfit',
+    src: 'videos/reel-outfit.mp4',
+    poster: 'videos/reel-outfit-poster.webp',
+    label:
+      'Brazalete Zafiro en la muñeca, en movimiento. Dice: «Te pones un brazalete y el outfit ya está listo».',
+    cta: 'Ver el Zafiro',
+    slug: 'brazalete-zafiro',
+  },
+  {
+    id: 'reel-no-se-oxida',
+    src: 'videos/reel-no-se-oxida.mp4',
+    poster: 'videos/reel-no-se-oxida-poster.webp',
+    label:
+      'Brazalete Zafiro en la muñeca, en movimiento. Dice: «Acero inoxidable más baño de oro 18K. No se oxida. No se pone negro».',
+    cta: 'Ver el Zafiro',
+    slug: 'brazalete-zafiro',
+  },
+  {
+    id: 'reel-colores',
+    src: 'videos/reel-colores.mp4',
+    poster: 'videos/reel-colores-poster.webp',
+    label:
+      'El brazalete Enredadera en la muñeca, un color tras otro. Dice: «6 colores. ¿Cuál es el tuyo?».',
+    cta: 'Ver los colores',
+  },
+];
+
+/**
+ * Todo lo que hay en movimiento, en el orden en que sale en la portada:
+ * primero el clip de cada color que lo tiene, después los videos de redes.
+ */
+export const MOTION_CLIPS: readonly MotionClip[] = [
+  ...PRODUCTS.flatMap((product): MotionClip[] =>
+    product.video
+      ? [
+          {
+            id: product.slug,
+            src: product.video.src,
+            poster: product.video.poster,
+            label: `${product.name} en movimiento`,
+            cta: `Ver el ${product.name.replace(/^Brazalete /, '')}`,
+            slug: product.slug,
+          },
+        ]
+      : [],
+  ),
+  ...REELS,
+];
 
 /**
  * El brazalete en 3D de la portada y la foto que tiene detrás. El modelo es un

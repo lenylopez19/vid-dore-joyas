@@ -31,7 +31,7 @@ import {
 } from './reviews';
 import { categorySeo, homeSeo, productSeo } from './seo';
 import { SHOP } from './shop';
-import { CLOSING, MANIFESTO, MODEL, MOMENTS, MOTION, SEALS, VERSUS } from './story';
+import { CLOSING, MANIFESTO, MODEL, MOMENTS, MOTION, MOTION_CLIPS, SEALS, VERSUS } from './story';
 import { orderMessage, toOrderItem, whatsappLink } from './whatsapp';
 
 const [first] = PRODUCTS;
@@ -276,6 +276,8 @@ describe('Lo que se dice del brazalete', () => {
     MOTION.heading,
     MOTION.text,
     MOTION.note,
+    MOTION.notes,
+    ...MOTION_CLIPS.map((clip) => clip.label),
     ...SEALS.flatMap((seal) => [seal.title, seal.text]),
     ...VERSUS.rows.flatMap((row) => [row.topic, row.theirs, row.ours]),
     ...MOMENTS.flatMap((moment) => [moment.title, moment.text]),
@@ -304,6 +306,21 @@ describe('Lo que se dice del brazalete', () => {
   it('el clip se presenta como lo que es: una animación, no una grabación', () => {
     expect(MOTION.note).toMatch(/animación/i);
     expect(`${MOTION.heading} ${MOTION.text} ${MOTION.note}`).not.toMatch(/video real|sin filtros|grabad/i);
+  });
+
+  it('cada video de «Míralo en movimiento» trae su portada, lo que dice y a dónde lleva', () => {
+    // El clip de cada color que lo tiene, y además los videos de redes.
+    const withClip = PRODUCTS.filter((product) => product.video).map((product) => product.slug);
+    expect(MOTION_CLIPS.slice(0, withClip.length).map((clip) => clip.id)).toEqual(withClip);
+    expect(new Set(MOTION_CLIPS.map((clip) => clip.id)).size).toBe(MOTION_CLIPS.length);
+    for (const clip of MOTION_CLIPS) {
+      expect(clip.src).toMatch(/^videos\/[a-z0-9-]+\.mp4$/);
+      expect(clip.poster).toBe(clip.src.replace(/\.mp4$/, '-poster.webp'));
+      expect(clip.label.length).toBeGreaterThan(10);
+      expect(clip.cta.length).toBeGreaterThan(3);
+      if (clip.slug) expect(findProduct(clip.slug)).toBeDefined();
+    }
+    expect(MOTION.notes).toMatch(/animaci/i);
   });
 
   it('el modelo 3D se llama por su nombre, y la foto es la foto', () => {
