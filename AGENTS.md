@@ -11,7 +11,7 @@ Comparte diseño y base de código con la tienda de flores (`flower-shop`).
 - Tres pantallas: la portada (destacadas, colores y catálogo), la sección
   del catálogo (`/brazaletes`, `/colecciones/enredadera`; solo existen cuando
   hay más de un diseño) y la ficha del producto.
-- Hoy se vende un solo diseño, el brazalete Enredadera, en seis colores: cada
+- Hoy se vende un solo diseño, el brazalete Enredadera, en ocho colores: cada
   color es un producto. Se lleva uno, o un pack de dos o tres con descuento.
 - El brazalete es de acero inoxidable con baño de oro 18K y circonias de talla
   ovalada. La ficha del fabricante
@@ -283,7 +283,11 @@ Las cinco primeras se comprueban solas con `pnpm test`
 - **Estilo.** Elegante, bonito, evocador y emocionante, dirigido a mujeres.
   Limpio y con mucho aire: los brazaletes son el único color de la pantalla.
 - **Fotos.** Realistas, con luz suave: el brazalete puesto en la muñeca, sin
-  rostro; nada de ilustraciones ni recortes pegados. Cada producto parte de
+  rostro; nada de ilustraciones ni recortes pegados. El Vitral y el Primavera
+  todavía no tienen foto puesta: van con la foto de producto del proveedor
+  (el aro entero, sobre tela o sobre blanco), achicada y con su fondo alargado
+  para que quepa en un teléfono (`fit` en `compose-photos.py`); se cambian
+  cuando haya una en la muñeca. Cada producto parte de
   una original en `image-sources/` y de ella salen dos fotos verticales 3:4
   (896 × 1200) con `python scripts/compose-photos.py`:
   1. `<slug>-1`: la foto a todo el ancho, con el brazalete un poco por encima
@@ -325,8 +329,9 @@ Las cinco primeras se comprueban solas con `pnpm test`
     tallo ondulado con dos hojas por tramo y broche de caja. La ficha del
     fabricante no trae medidas ni cuántas piedras lleva; las del modelo salen
     de las fotos. Si el brazalete real es distinto, se corrige el modelo.
-  - De un color a otro cambia `gems` en su `bracelet(...)`: uno o dos colores.
-    Son los colores de las piedras, como los de su foto, no de la interfaz:
+  - De un color a otro cambia `gems` en su `bracelet(...)`: uno, dos o tres
+    colores, que se turnan de piedra en piedra (cada piedra lleva su turno,
+    `GEM_TURNS` en `ui/model/enredadera.ts`). Son los colores de las piedras, como los de su foto, no de la interfaz:
     por eso viven en el catálogo y no en `themes.css`. Igual el oro y la luz
     de `ui/model/shaders.ts`.
   - **Imagen fija.** Lo primero que se ve de cada modelo es su imagen

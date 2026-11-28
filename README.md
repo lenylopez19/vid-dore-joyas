@@ -70,8 +70,9 @@ dirección canónica, la vista previa al compartir y el `sitemap.xml`). Esto
 otro sigue pendiente:
 
 1. **Horario y pago.** `hours` y `payment` en `core/shop.ts`.
-2. **Fotos.** Cuatro de las seis originales son pequeñas (432 px de ancho) y
-   se ven suaves en pantallas grandes. Para cambiarlas, sigue
+2. **Fotos.** Cuatro de las ocho originales son pequeñas (432 px de ancho) y
+   se ven suaves en pantallas grandes, y dos (Vitral y Primavera) son la foto
+   de producto del proveedor, no el brazalete puesto en la muñeca. Para cambiarlas, sigue
    [FOTOS.md](FOTOS.md).
 3. **Opiniones.** `core/reviews.ts` está vacío a propósito: solo se publican
    reseñas reales. Con tres o más de un color, aparecen las estrellas solas.

@@ -38,6 +38,24 @@ En `apps/web/scripts/compose-photos.py`, agrega o ajusta la entrada de `PHOTOS`:
   original. Más chico, más cerca.
 - `zoom`: cuánto se acerca la foto principal. Con 1.0 entra todo el ancho.
 
+**Si la original es una foto de producto** (el aro entero llenando una foto
+cuadrada, como la del Vitral y el Primavera), a todo el ancho no cabría en un
+teléfono: la pantalla recorta los lados. Su entrada lleva `fit` en vez de
+`zoom`:
+
+```python
+'brazalete-vitral': {'center': (0.555, 0.50), 'fit': 0.70, 'at': 0.40, 'card': 0.92},
+```
+
+- `fit`: qué parte del ancho ocupa la original, ya achicada. Lo que falta
+  alrededor es su propio fondo, alargado desde los bordes y desenfocado.
+- `at`: a qué altura queda el centro del aro (0 arriba, 1 abajo).
+- `card`: lo mismo que `fit`, para la tarjeta: ahí el aro va entero y
+  centrado, para que se vea en la burbuja de color.
+
+Es un apaño para tener esos colores en la tienda: cuando haya una foto con el
+brazalete puesto, se cambia la original y la entrada vuelve a llevar `zoom`.
+
 ## 3. Componer y sacar los tamaños
 
 ```bash
