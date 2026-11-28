@@ -157,7 +157,6 @@ export interface PickerPack {
     DopPipe,
     FrostedOption,
     Icon,
-    Model,
     Photo,
     ProductBadges,
   ],
@@ -217,18 +216,20 @@ export interface PickerPack {
     </div>
 
     <ng-template #card>
-      <!-- El mismo brazalete en pequeño: su modelo 3D sobre el tono del
-           escenario o, si no lo trae, la foto de borde a borde. -->
+      <!-- El brazalete, puesto en el extremo de la ficha: una imagen sacada
+           del modelo 3D (no el modelo, que aquí costaría de más), con el aro
+           de canto y solo su mitad de delante. Es más alta que la ficha, así
+           que asoma por arriba y por abajo como si la rodeara, y su sombra
+           cae sobre el cristal. Si el producto no trae modelo, va la foto
+           de borde a borde. -->
       @if (model(); as model) {
-        <span
-          class="flex w-14 shrink-0 items-center self-stretch overflow-hidden rounded-2xl bg-stage-mid"
-        >
-          <ui-model
-            class="w-full scale-115"
-            [gems]="model.gems"
-            [poster]="model.poster"
-            [paused]="paused()"
-            sizes="64px"
+        <span class="relative w-11 shrink-0 self-stretch">
+          <ui-photo
+            class="pointer-events-none absolute top-1/2 left-[82%] aspect-square h-[140%] -translate-1/2 drop-shadow-md drop-shadow-base-content/35"
+            [src]="model.worn"
+            sizes="107px"
+            square
+            imgClass="size-full max-w-none"
           />
         </span>
       } @else {
@@ -276,10 +277,11 @@ export class ProductPicker {
   /** El color del brazalete, para la línea pequeña: "Azul zafiro". */
   readonly detail = input.required<string>();
   readonly image = input.required<string>();
-  /** El modelo 3D del brazalete: si lo trae, la miniatura es el modelo y no la foto. */
+  /**
+   * El modelo 3D del brazalete: si lo trae, en vez de la miniatura con la foto
+   * va su imagen «puesta» (`worn`) abrazando el extremo de la ficha.
+   */
   readonly model = input<ModelSource | null>(null);
-  /** El widget no se está viendo (la barra de abajo, escondida): su modelo no gira. */
-  readonly paused = input(false, { transform: booleanAttribute });
   /** Enlace a la ficha del producto; vacío cuando ya se está en ella. */
   readonly link = input<readonly string[] | string | null>(null);
   readonly orderHref = input.required<string>();

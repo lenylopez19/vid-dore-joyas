@@ -441,7 +441,6 @@ import {
           [detail]="view.product.color"
           [image]="view.product.cardImage"
           [model]="view.product.model ?? null"
-          [paused]="pickerInView()"
           [orderHref]="orderLink() ?? ''"
           [orderLabel]="orderLabel()"
           [bestSeller]="view.product.bestSeller"
