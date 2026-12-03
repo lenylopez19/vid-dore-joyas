@@ -160,6 +160,9 @@
         if (!src) {
           const q = new URLSearchParams(location.search);
           src = q.get('utm_source') || q.get('ref') || '';
+          /* Las redes marcan sus enlaces aunque el nuestro no lleve origen. */
+          if (!src && q.has('fbclid')) src = 'facebook';
+          if (!src && q.has('ttclid')) src = 'tiktok';
           if (!src && document.referrer) {
             try {
               const host = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, '');
