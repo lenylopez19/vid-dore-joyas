@@ -50,6 +50,8 @@ apps/web                    Angular 22 + Tailwind CSS 4 + daisyUI 5.
   src/app/pages/            home (portada), category (sección) y product.
   src/app.routes.server.ts  Qué rutas se guardan ya pintadas al compilar.
   src/styles/themes.css     Único archivo con colores.
+apps/metrics                El contador de visitas y toques a WhatsApp
+                            (Cloudflare Worker + D1) y su resumen.
   public/products/          Fotos de los productos y la imagen fija de su
                             modelo 3D: la original y sus tamaños.
   public/videos/            El clip de cada color que lo tiene y los videos
@@ -245,6 +247,15 @@ Las cinco primeras se comprueban solas con `pnpm test`
     sola si la app no llega a tomar el mando. En cuanto la app está lista
     marca el `<html>` con `data-ready` y la barra deja de encenderse desde
     ahí.
+- **Medición.** Lo único que se mide es de dónde llega cada visita y cuántas
+  tocan WhatsApp, para saber qué canal vende. Lo manda un script corto de
+  `index.html` (sin cookies ni datos personales, solo en el dominio de la
+  tienda) a un contador propio en Cloudflare, `apps/metrics` (Worker + D1,
+  `npx wrangler deploy` desde esa carpeta). El origen sale de `?utm_source=`:
+  todo enlace que se publique en redes lo lleva (`facebook`, `marketplace`,
+  `grupos`, `whatsapp`, `instagram`, `tiktok`…). El resumen por origen:
+  `sh apps/metrics/resumen.sh 7`. Nada de Google Analytics ni píxeles de
+  otros.
 - **«Pulsera» para quien busca.** La tienda le dice «brazalete» al producto
   en nombres, textos y direcciones. La palabra «pulsera» aparece solo donde
   ayuda a que la encuentren: el subtítulo de la tienda (`tagline`), las

@@ -119,6 +119,86 @@
       })();
     </script>
 
+    <!--
+      Medición: de dónde llega cada visita y cuántas tocan WhatsApp, para
+      saber qué canal vende. Sin cookies ni datos personales: un id al azar
+      por pestaña (se borra al cerrarla), el origen y la pantalla. El origen
+      sale de `?utm_source=` (los enlaces que se publican lo llevan: facebook,
+      marketplace, whatsapp, instagram, tiktok…) o, si no, del sitio que la
+      mandó. Va aquí, sin esperar a Angular, para contar también el toque que
+      llega mientras la app se adopta. Solo cuenta en el dominio de la tienda.
+      El contador es `apps/metrics` (Cloudflare); el resumen, `sh
+      apps/metrics/resumen.sh`.
+    -->
+    <script>
+      (() => {
+        if (!/(^|\.)viddorejoyas\.com$/.test(location.hostname)) return;
+        const ENDPOINT = 'https://viddore-metricas.songamor.workers.dev/ev';
+        let store = null;
+        try {
+          store = sessionStorage;
+        } catch {}
+        const get = (k) => {
+          try {
+            return store && store.getItem(k);
+          } catch {
+            return null;
+          }
+        };
+        const set = (k, v) => {
+          try {
+            store && store.setItem(k, v);
+          } catch {}
+        };
+
+        let sid = get('vd_sid');
+        if (!sid) {
+          sid = Math.random().toString(36).slice(2, 12);
+          set('vd_sid', sid);
+        }
+        let src = get('vd_src');
+        if (!src) {
+          const q = new URLSearchParams(location.search);
+          src = q.get('utm_source') || q.get('ref') || '';
+          if (!src && document.referrer) {
+            try {
+              const host = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, '');
+              if (!/viddorejoyas\.com$/.test(host)) src = host;
+            } catch {}
+          }
+          src = (src || 'directo').toLowerCase().slice(0, 40);
+          set('vd_src', src);
+        }
+
+        const send = (e) => {
+          const body = JSON.stringify({
+            e,
+            src,
+            sid,
+            path: location.pathname,
+            dev: innerWidth < 768 ? 'celular' : 'compu',
+          });
+          try {
+            if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, body)) return;
+            fetch(ENDPOINT, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+          } catch {}
+        };
+
+        if (!get('vd_visita')) {
+          set('vd_visita', '1');
+          send('visita');
+        }
+        addEventListener(
+          'click',
+          (event) => {
+            const link = event.target?.closest?.('a[href*="wa.me/"]');
+            if (link) send('whatsapp');
+          },
+          { capture: true, passive: true },
+        );
+      })();
+    </script>
+
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
