@@ -1,0 +1,12 @@
+# Contador de Vid Doré: visitas y toques a WhatsApp, por origen.
+# Sin cookies ni datos personales. Se publica aparte del sitio (que está en
+# GitHub Pages): `npx wrangler deploy` desde esta carpeta.
+name = "viddore-metricas"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "viddore-metricas"
+database_id = "e0622548-6cc0-40d3-b7ce-cbe1cfa7a316"
