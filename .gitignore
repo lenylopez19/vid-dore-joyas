@@ -17,3 +17,6 @@ marca/video/finales/
 
 # Cloudflare (el contador de apps/metrics)
 .wrangler/
+
+# Piezas para redes: se rehacen con marca/marketing/plantillas/generar.mjs
+marca/marketing/piezas/
